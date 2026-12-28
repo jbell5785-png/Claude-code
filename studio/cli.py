@@ -47,7 +47,7 @@ def status(slug=None):
 
 def main():
     ap = argparse.ArgumentParser(prog="studio", description=__doc__)
-    ap.add_argument("command", choices=STEPS + ["all", "stills", "status", "retention", "publish"])
+    ap.add_argument("command", choices=STEPS + ["all", "stills", "shorts", "status", "retention", "publish"])
     ap.add_argument("production", nargs="?"); ap.add_argument("file", nargs="?")
     ap.add_argument("--only", help="comma-separated segment or scene ids"); ap.add_argument("--from", dest="start", choices=STEPS)
     ap.add_argument("--draft", action="store_true", help="half-size, fast"); ap.add_argument("--fast", action="store_true", help="skip slow QA")
@@ -59,6 +59,9 @@ def main():
     if a.command == "retention":
         from .analytics import retention
         return retention(prod, a.file)
+    if a.command == "shorts":
+        from .shorts import build
+        return build(prod)
     if a.command == "publish":
         from .publish import upload
         return upload(prod)

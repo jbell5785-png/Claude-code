@@ -50,8 +50,10 @@ export const City: React.FC<any> = ({at, geo, center, scale, zoomTo = 1.06, len,
   React.useEffect(() => {fetch(staticFile(geo)).then((r) => r.json()).then((j) => {setD(j); continueRender(h);});}, []);
   const proj = useMemo(() => geoMercator().center(center).scale(scale).translate([960, 540]), [center, scale]);
   const p2 = useMemo(() => {if (!d) return null; const g = geoPath(proj);
-    return {streets: g({type: 'MultiLineString', coordinates: d.streets} as any)!, land: d.land ? g({type: 'MultiPolygon', coordinates: d.land} as any)! : '',
-      area: 'M' + d.area.map((c: any) => proj(c)!.map((v: number) => v.toFixed(1)).join(',')).join('L') + 'Z'};}, [d, proj]);
+    // Planar rings, not geoPath: d3 treats clockwise rings as "everything but", which inverts land and sea.
+    const ring = (r: any) => 'M' + r.map((c: any) => proj(c)!.map((v: number) => v.toFixed(1)).join(',')).join('L') + 'Z';
+    return {streets: g({type: 'MultiLineString', coordinates: d.streets} as any)!, land: d.land ? d.land.flat().map(ring).join('') : '',
+      area: ring(d.area)};}, [d, proj]);
   if (!p2) return null;
   const k = burn ? ramp(f, burn.at, burn.until - burn.at, (x) => x) : 0, z = 1 + (zoomTo - 1) * ((f - at) / len);
   return (
@@ -59,7 +61,7 @@ export const City: React.FC<any> = ({at, geo, center, scale, zoomTo = 1.06, len,
       <svg width={1920} height={1080} style={{position: 'absolute', transform: `scale(${z})`}}>
         <defs><clipPath id="burn"><path d={p2.area} /></clipPath><filter id="rough" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="3" seed="4" /><feDisplacementMap in="SourceGraphic" scale="90" /></filter>
           <radialGradient id="fire"><stop offset="0" stopColor="#5d160e" /><stop offset=".72" stopColor="#a52a18" /><stop offset=".93" stopColor="#f0652f" /><stop offset="1" stopColor="#ffc46b" /></radialGradient></defs>
-        {p2.land ? <path d={p2.land} fill="#26272a" stroke="#6b675d" strokeWidth={2} /> : null}
+        {p2.land ? <path d={p2.land} fill="#2a2b2e" fillRule="evenodd" stroke="#8b8577" strokeWidth={2.5} /> : null}
         <g clipPath="url(#burn)"><g filter="url(#rough)">{origins.map((o: any, i: number) => {const [x, y] = proj(o)!, dl = i / origins.length * 0.25, q = Math.max(0, (k - dl) / (1 - dl)); return q > 0 ? <circle key={i} cx={x} cy={y} r={Math.pow(q, 0.85) * 760} fill="url(#fire)" opacity={0.92} /> : null;})}</g></g>
         <path d={p2.streets} fill="none" stroke="#b9b09e" strokeWidth={1.5} opacity={0.5} />
         <path d={p2.area} fill="none" stroke={t.accent} strokeWidth={5} opacity={ramp(k, 0.9, 0.1)} />
