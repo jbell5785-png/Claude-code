@@ -6,11 +6,11 @@ kinds
   film      an excerpt of archive film: crop, speed, de-flicker, grade
 A framing is {x, y, w}: centre (0..1 of the image) and width (fraction of the image width)."""
 from __future__ import annotations
-import multiprocessing, subprocess
+import multiprocessing, os, subprocess
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import cv2, numpy as np
-from .config import CACHE, MODELS, digest, file_sha
+from .config import CACHE, MODELS, digest
 
 LOOKS = {  # (shadow RGB, highlight RGB, contrast, tint strength)
     "bone": ((10, 11, 14), (244, 236, 220), 1.12, 1.0),
@@ -66,7 +66,7 @@ def depth_map(path, img):
     """Relative depth, 0 far .. 1 near. Depth Anything V2 Small (Apache-2.0). Cached."""
     d = CACHE / "depth"
     d.mkdir(parents=True, exist_ok=True)
-    p = d / f"{digest(file_sha(path), img.shape)}.png"
+    p = d / f"{digest(img.shape, img.tobytes())}.png"
     if p.exists():
         return cv2.imread(str(p), cv2.IMREAD_UNCHANGED).astype(np.float32) / 65535
     import onnxruntime as ort
@@ -79,13 +79,13 @@ def depth_map(path, img):
     y = s.run(None, {s.get_inputs()[0].name: x})[0].squeeze()
     lo, hi = np.percentile(y, [1, 99])
     y = np.clip((y - lo) / (hi - lo), 0, 1).astype(np.float32)
-    cv2.imwrite(str(p), (y * 65535).astype(np.uint16))
+    tmp = p.with_suffix(".part.png"); cv2.imwrite(str(tmp), (y * 65535).astype(np.uint16)); tmp.replace(p)
     return y
 
 
 class Writer:
     def __init__(self, out, size, fps, crf=15, vf=None):
-        self.tmp, self.out = Path(str(out) + ".part.mp4"), Path(out)
+        self.tmp, self.out = Path(f"{out}.{os.getpid()}.part.mp4"), Path(out)
         cmd = ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{size[0]}x{size[1]}", "-r", str(fps), "-i", "-"]
         if vf:
             cmd += ["-vf", vf]

@@ -5,7 +5,7 @@ ELEVENLABS_API_KEY and an explicit --allow-spend, so an unattended run can never
 from __future__ import annotations
 import os
 import numpy as np, soundfile as sf
-from .config import MODELS, Production, digest, read_json, write_json
+from .config import MODELS, Production, digest, file_sha, read_json, write_json
 
 SR = 48000
 _kokoro = None
@@ -77,9 +77,10 @@ def synth(prod: Production, only=None, allow_spend=False, force=False):
         if not force and wav.exists() and idx.get(s["id"], {}).get("hash") == h:
             continue
         x = _trim(fn(say, sv))
+        if idx.pop(s["id"], None): write_json(out / "index.json", idx)  # until the new file is complete, nothing vouches for it
         x *= 0.7 / max(1e-6, np.abs(x).max())
         sf.write(wav, x, SR, subtype="PCM_24")
-        idx[s["id"]] = {"hash": h, "dur": len(x) / SR}
+        idx[s["id"]] = {"hash": h, "dur": len(x) / SR, "audio": file_sha(wav)}
         write_json(out / "index.json", idx)
         made += 1
         print(f"  voiced {s['id']} {len(x)/SR:.1f}s", flush=True)

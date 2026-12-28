@@ -1,7 +1,8 @@
 """Captions, scene concatenation and final mux."""
 from __future__ import annotations
 import re, shutil
-from .config import REMOTION, Production, read_json, run
+from .config import REMOTION, Production, file_sha, read_json, run, write_json
+from .mix import key as mix_key
 
 
 def ts(t, vtt=False):
@@ -54,8 +55,13 @@ def build(prod: Production, tl, draft=False):
     sd = prod.build / ("scenes_draft" if draft else "scenes")
     idx = read_json(sd / ("index.draft.json" if draft else "index.json"))
     missing = [s["id"] for s in tl["scenes"] if not idx or not (sd / idx.get(s["id"], "?")).exists()]
+    if idx and idx.get("_timeline") != file_sha(prod.build / "timeline.json"):
+        raise SystemExit(f"The rendered scenes belong to an older timeline. Run `studio render {prod.slug}`.")
     if missing:
         raise SystemExit(f"Scenes not rendered for this timeline: {missing}. Run `studio render {prod.slug}`.")
+    mj = read_json(prod.build / "mix.json", {})
+    if mj.get("key") != mix_key(prod, tl) or mj.get("master_sha256") != file_sha(prod.build / "master.wav"):
+        raise SystemExit(f"The sound mix is out of date or unfinished. Run `studio mix {prod.slug}`.")
     lst = prod.build / "concat.txt"
     lst.write_text("".join(f"file '{(sd / idx[s['id']]).resolve()}'\n" for s in tl["scenes"]))
     cs = captions(tl)
@@ -68,6 +74,7 @@ def build(prod: Production, tl, draft=False):
          "-map", "0:v", "-map", "1:a", "-map", "2:s", "-c:v", "copy", "-c:a", "aac", "-b:a", "320k", "-c:s", "mov_text",
          "-metadata:s:s:0", "language=eng", "-metadata:s:a:0", "language=eng", "-movflags", "+faststart", "-t", f"{tl['duration']:.3f}", tmp])
     tmp.replace(final)
+    write_json(final.parent.parent / "build" / f"{final.stem}.built.json", {"video": file_sha(final), "timeline": file_sha(prod.build / "timeline.json"), "mix": mj})
     print(f"assembled {final} ({final.stat().st_size/1e6:.0f} MB), {len(cs)} caption cues")
     return final
 

@@ -1,7 +1,7 @@
 """studio <command> <production>. Every step is safe to repeat; finished work is cached."""
 from __future__ import annotations
 import argparse, sys, time
-from .config import REMOTION, ROOT, Production, read_json, run, write_json
+from .config import REMOTION, ROOT, Production, file_sha, read_json, run, write_json
 
 STEPS = ["voice", "timeline", "plates", "render", "mix", "assemble", "package", "qa"]
 
@@ -38,11 +38,12 @@ def do(step, prod, a):
 def status(slug=None):
     for d in sorted((ROOT / "productions").glob("*/production.yaml")):
         if slug and d.parent.name != slug: continue
-        p = Production.load(d.parent.name); tl = read_json(p.build / "timeline.json"); q = read_json(p.out / "qa_report.json")
+        p = Production.load(d.parent.name); tl = read_json(p.build / "timeline.json"); q = read_json(p.out / "qa_report.json"); film = p.out / f"{p.slug}.mp4"
+        stale = q and (not film.exists() or q["sha256"] != file_sha(film))
         idx = read_json(p.build / "scenes" / "index.json", {})
         n = sum((p.build / "scenes" / f).exists() for f in idx.values())
         print(f"{p.slug}\n  channel {p.meta['channel']} | {p.meta.get('status','?')} | timeline {tl['duration']/60:.1f} min, {n}/{len(tl['scenes'])} scenes rendered" if tl else f"{p.slug}\n  no timeline yet")
-        print(f"  video {'yes' if (p.out / (p.slug + '.mp4')).exists() else 'no'} | QA {q['verdict'] + ' ' + str(q['summary']) if q else 'not run'}")
+        print(f"  video {'yes' if (p.out / (p.slug + '.mp4')).exists() else 'no'} | QA {q['verdict'] + ' ' + str(q['summary']) + (' (for an EARLIER file, not this one)' if stale else '') if q else 'not run'}")
 
 
 def main():

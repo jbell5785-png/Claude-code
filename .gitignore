@@ -21,3 +21,17 @@ __pycache__/
 .DS_Store
 .pytest_cache/
 /productions/_demo/audio/
+# Credentials, local settings and private analytics, wherever they are dropped
+*client_secret*
+*credentials*.json
+*token*.json
+*.pem
+*.key
+*cookies*.txt
+.claude/settings.local.json
+*.csv
+*.zip
+*.mp4
+*.mov
+*.wav
+/productions/_demo/approval.yaml

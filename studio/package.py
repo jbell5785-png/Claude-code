@@ -89,9 +89,11 @@ def build(prod: Production, tl):
     credits = {}
     for a in used_assets(prod, tl):
         credits.setdefault(a["credit"], []).append(a)
+    by = sorted({f"{a.get('title') or a['id']} ({a['licence'].upper()}, {a['source_url']})" for a in used_assets(prod, tl) if a["licence"] in ("cc-by", "cc-by-sa", "odbl")})
+    rights = f"Used under licence: {'; '.join(by)}." if by else "All are public domain or carry no known restrictions."
     lines = [meta["description"].strip(), "", "CHAPTERS"] + [f"{stamp(t)} {n}" for t, n in ch]
     lines += ["", "SOURCES"] + [f"- {s}" for s in meta["sources"]]
-    lines += ["", "PICTURES", f"Archive film and photographs: {'; '.join(credits)}. All are public domain or carry no known restrictions.",
+    lines += ["", "PICTURES", f"Archive film and photographs: {'; '.join(credits)}. {rights}",
               "", "HOW THIS WAS MADE", meta["disclosure"].strip()]
     desc = "\n".join(lines)
     if len(desc) > 5000: errors.append(f"description is {len(desc)} characters (limit 5000)")

@@ -164,11 +164,11 @@ def build(prod: Production, tl):
         L = c["end"] - c["start"]
         p = d / f"{digest(c['mood'], round(L, 2), c.get('seed', i), open(__file__, 'rb').read())}.wav"
         if not p.exists():
-            _render(compose(c["mood"], L, c.get("seed", i)), L, p)
-            x, sr = sf.read(p, dtype="float32", always_2d=True)
+            tmp = p.with_suffix(".part.wav"); _render(compose(c["mood"], L, c.get("seed", i)), L, tmp)
+            x, sr = sf.read(tmp, dtype="float32", always_2d=True)
             x = hall(x)
             rms = np.sqrt((x ** 2).mean()) + 1e-9
-            sf.write(p, x * (0.07 / rms), SR, subtype="FLOAT")
+            sf.write(tmp, x * (0.07 / rms), SR, subtype="FLOAT"); tmp.replace(p)
         x, _ = sf.read(p, dtype="float32", always_2d=True)
         x = x[: int((L + 2.5) * SR)] * 10 ** (float(c.get("level", 0)) / 20)
         fi, fo = int(min(1.2, L / 4) * SR), int(2.5 * SR)

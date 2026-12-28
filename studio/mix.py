@@ -5,7 +5,7 @@ import numpy as np, soundfile as sf
 from scipy.ndimage import maximum_filter1d
 from scipy.signal import butter, sosfilt
 from . import music, sfx
-from .config import Production, read_json, run, write_json
+from .config import Production, digest, file_sha, read_json, run, write_json
 
 SR = 48000
 TARGET_LUFS, TARGET_TP = -14.0, -1.0
@@ -26,6 +26,12 @@ def loudness(p):
     r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(p), "-af", f"loudnorm=I={TARGET_LUFS}:TP={TARGET_TP}:LRA=11:print_format=json", "-f", "null", "-"],
                        capture_output=True, text=True)
     return json.loads(re.search(r"\{[^{}]+\}\s*$", r.stderr.strip())[0])
+
+
+def key(prod, tl):
+    """Everything the mix is made from, so a master can be recognised as out of date."""
+    idx = read_json(prod.dir / "audio" / "narration" / "index.json", {})
+    return digest(tl["duration"], [[s["start"], s["segs"], s["sfx"], s["music"]] for s in tl["scenes"]], idx)
 
 
 def build(prod: Production, tl):
@@ -75,6 +81,6 @@ def build(prod: Production, tl):
     band = butter(2, [250, 5000], "band", fs=SR, output="sos")
     sp = np.repeat(lev > 0.02, hop)[:n]
     ratio = 20 * np.log10(np.sqrt((sosfilt(band, voice)[sp] ** 2).mean()) / (np.sqrt((sosfilt(band, (mus + fx).mean(1))[sp] ** 2).mean()) + 1e-9))
-    rep = {"integrated_lufs": float(m["input_i"]), "true_peak_db": float(m["input_tp"]), "lra": float(m["input_lra"]), "speech_to_bed_db": round(float(ratio), 1)}
+    rep = {"integrated_lufs": float(m["input_i"]), "true_peak_db": float(m["input_tp"]), "lra": float(m["input_lra"]), "speech_to_bed_db": round(float(ratio), 1), "key": key(prod, tl), "master_sha256": file_sha(master)}
     write_json(prod.build / "mix.json", rep)
     print("mix:", rep)

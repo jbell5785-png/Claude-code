@@ -1,0 +1,38 @@
+diff --git a/studio/publish.py b/studio/publish.py
+index 79d43d4..43f3cd0 100644
+--- a/studio/publish.py
++++ b/studio/publish.py
+@@ -10,7 +10,7 @@ from .config import Production, file_sha, read_json, read_yaml
+ 
+ def blockers(prod: Production, video):
+     b = []
+-    if not (prod.channel.get("publishing") or {}).get("enabled"):
++    if (prod.channel.get("publishing") or {}).get("enabled") is not True:
+         b.append("publishing is disabled in channel.yaml")
+     ap = prod.dir / "approval.yaml"
+     a = read_yaml(ap) if ap.exists() else None
+@@ -20,7 +20,10 @@ def blockers(prod: Production, video):
+     elif a.get("video_sha256") != sha: b.append("approval.yaml is for a different version of the video")
+     q = read_json(prod.out / "qa_report.json")
+     if not q or q["sha256"] != sha: b.append("no QA report for this exact file")
+-    elif q["verdict"] == "FAIL": b.append("QA verdict is FAIL")
++    elif q["verdict"] != "PASS": b.append(f"QA verdict is {q['verdict']}, not PASS")
++    mp = prod.out / "youtube_metadata.json"; msha = file_sha(mp) if mp.exists() else None
++    if not msha or (q or {}).get("metadata_sha256") != msha: b.append("title and description changed since QA, or were never built")
++    if not msha or (a or {}).get("metadata_sha256") != msha: b.append("approval.yaml does not cover this title and description (metadata_sha256)")
+     if not os.environ.get("YOUTUBE_ACCESS_TOKEN"): b.append("YOUTUBE_ACCESS_TOKEN is not set")
+     return b
+ 
+@@ -31,9 +34,10 @@ def upload(prod: Production):
+     if b := blockers(prod, video):
+         raise SystemExit("Not uploading:\n  - " + "\n  - ".join(b))
+     meta = read_json(prod.out / "youtube_metadata.json")
+-    assert meta["status"]["privacyStatus"] == "private"
+     H = {"Authorization": f"Bearer {os.environ['YOUTUBE_ACCESS_TOKEN']}"}
+-    body = {k: meta[k] for k in ("snippet", "status", "paidProductPlacementDetails")}
++    body = {k: meta[k] for k in ("snippet", "paidProductPlacementDetails")}
++    # Only these keys are ever sent: a `publishAt` would make the film public on a timer.
++    body["status"] = {**{k: meta["status"][k] for k in ("selfDeclaredMadeForKids", "containsSyntheticMedia", "embeddable", "license") if k in meta["status"]}, "privacyStatus": "private"}
+     r = requests.post("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status,paidProductPlacementDetails",
+                       headers={**H, "X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(video.stat().st_size)}, json=body, timeout=60)
+     r.raise_for_status()

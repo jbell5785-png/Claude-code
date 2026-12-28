@@ -32,7 +32,7 @@ Last updated 28 December 2026. "Tested" means it was run and its output looked a
 | Part | Why |
 |---|---|
 | `publish` | No YouTube credentials. Off by default, needs a human-written approval file, uploads as private only |
-| ElevenLabs voice | Paid. Refuses to run without `--allow-spend` |
+| ElevenLabs voice | Paid. Refuses to run without `--allow-spend`. Known gap: once recorded, unchanged lines still ask for the flag |
 
 ## Planned
 See `docs/ROADMAP.md`.
@@ -40,6 +40,7 @@ See `docs/ROADMAP.md`.
 ## Blocked, waiting for a person
 | Item | What is needed |
 |---|---|
+| Stricter publishing gate | Read `docs/proposals/README.md` and accept or refuse it. Do this before publishing is switched on |
 | Publishing | A YouTube channel, a Google Cloud project with OAuth credentials, and your approval of the film |
 | vidIQ research | The connector is installed but its sign-in was never finished |
 | Better free voice (Phonon) | The session's safety check refused the install. Needs your approval |

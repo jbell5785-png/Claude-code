@@ -1,7 +1,9 @@
 """Automated quality gate for a finished video. A check that could not run is reported as SKIP, never as a pass."""
 from __future__ import annotations
-import re, subprocess
+import itertools, re, subprocess
+import json
 import cv2, numpy as np, soundfile as sf
+from . import timeline
 from .align import norm
 from .assemble import captions
 from .config import MODELS, Production, duration, file_sha, probe, read_json, read_yaml, write_json
@@ -74,11 +76,20 @@ def check(prod: Production, video, tl, fast=False, draft=False):
     log = _ff(["-i", video, "-map", "0:v", "-vf", "scale=480:-2,freezedetect=n=0.0008:d=1.2,blackdetect=d=0.6:pix_th=0.06", "-f", "null", "-"])
     errs = [l for l in log.splitlines() if re.search(r"error|corrupt|invalid", l, re.I)]
     gate("decode", not errs, f"full decode, {len(errs)} errors", errs)
-    fz = [(float(s), float(d)) for s, d in zip(re.findall(r"freeze_start: ([\d.]+)", log), re.findall(r"freeze_duration: ([\d.]+)", log))]
+    fz = [(float(s), float(d)) for s, d in itertools.zip_longest(re.findall(r"freeze_start: ([\d.]+)", log), re.findall(r"freeze_duration: ([\d.]+)", log), fillvalue="nan")]
+    fz = [(s, d if d == d else dv - s) for s, d in fz]  # ffmpeg prints no duration for a freeze that lasts to the end
+    fz = [x for x in fz if x[1] > 1.2]
     gate("frozen_frames", not fz, f"{len(fz)} freezes over 1.2 s", [f"{s:.1f}s for {d:.1f}s" for s, d in fz])
     bk = [(float(s), float(d)) for s, d in re.findall(r"black_start:([\d.]+) black_end:[\d.]+ black_duration:([\d.]+)", log)]
     bad = [b for b in bk if b[0] + b[1] < dv - 0.2 and b[1] > 1.2]
     gate("black_frames", not bad, f"{len(bk)} black spans over 0.6 s, {len(bad)} over the 1.2 s limit mid-film", [f"{s:.1f}s for {d:.1f}s" for s, d in bk])
+    # --- was this file made from the current script, storyboard, scenes and mix?
+    built = read_json(prod.build / f"{video.stem}.built.json", {})
+    try:
+        now = json.loads(json.dumps(timeline.build(prod, write=False)[0])); why = "" if now == tl else "script, storyboard or manifest changed after the timeline was built"
+    except SystemExit as e: why = str(e)
+    if built.get("video") != file_sha(video) or built.get("timeline") != file_sha(prod.build / "timeline.json"): why = why or "film was not assembled from the current timeline"
+    gate("film_is_current", not why, why or "film, timeline, script and storyboard belong together")
     # --- pictures
     cap, hashes, dark = cv2.VideoCapture(str(video)), [], []
     for sc in scenes:
@@ -102,7 +113,7 @@ def check(prod: Production, video, tl, fast=False, draft=False):
     # --- sound
     L = loudness(video); I, TP = float(L["input_i"]), float(L["input_tp"])
     gate("loudness", -15 <= I <= -13 and TP <= -0.8, f"{I:.1f} LUFS integrated, {TP:.1f} dBTP true peak, LRA {float(L['input_lra']):.1f}")
-    mj = read_json(prod.build / "mix.json", {})
+    mj = built.get("mix", {})  # the mix inside this file, not the latest one on disk
     r = mj.get("speech_to_bed_db")
     gate("speech_over_music", r is not None and r >= 12, f"in the speech band, narration sits {r} dB above music and effects (minimum 12)")
     sil = re.findall(r"silence_start: ([\d.]+)[\s\S]*?silence_duration: ([\d.]+)", _ff(["-i", video, "-vn", "-af", "silencedetect=n=-55dB:d=2", "-f", "null", "-"]))
@@ -136,9 +147,14 @@ def check(prod: Production, video, tl, fast=False, draft=False):
     bad = [f"{a:.1f}s {len(t)/(b-a):.0f} cps" for a, b, t in cs if len(t) / max(.01, b - a) > 23] + [f"{a:.1f}s long line" for a, b, t in cs if max(map(len, t.split("\n"))) > 44]
     bad += [f"{x[0]:.1f}s overlap" for x, y in zip(cs, cs[1:]) if x[1] > y[0]]
     same = norm("".join(t.replace("\n", "") for _, _, t in cs).replace(" ", "")) == norm("".join(w for sc in scenes for w, *_ in sc["words"]))
-    gate("captions", not bad and same, f"{len(cs)} cues, script text complete: {same}, {len(bad)} readability problems", bad)
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), "-map", "0:s:0", "-f", "srt", "-"], capture_output=True, text=True).stdout
+    got = norm("".join(l for l in r.splitlines() if "-->" not in l and not l.strip().isdigit()))  # what the file really carries
+    same = same and got == norm("".join(l for *_, t in cs for l in t.splitlines() if not l.strip().isdigit()))
+    gate("captions", not bad and same, f"{len(cs)} cues, script text complete in the file's caption track: {same}, {len(bad)} readability problems", bad)
     # --- rights
     man, used = prod.manifest(), {y["asset"] for sc in scenes for s in sc["shots"] for y in [s] + [p for p in s.get("panels", []) if isinstance(p, dict)] if y.get("asset")}
+    if (prod.dir / "thumbnail.yaml").exists():
+        used |= {t["asset"] for t in read_yaml(prod.dir / "thumbnail.yaml")["variants"] if t.get("asset")}
     bad = []
     for u in sorted(used):
         m = man.get(u, {})
@@ -149,11 +165,13 @@ def check(prod: Production, video, tl, fast=False, draft=False):
         if not p.exists(): bad.append(f"{u}: file missing")
         elif not fast and m.get("sha256") and file_sha(p) != m["sha256"]: bad.append(f"{u}: file changed since it was cleared")
     gate("asset_provenance", not bad, f"{len(used)} assets used, {len(bad)} problems", bad)
+    if fast: add("asset_hashes", "SKIP", "files not compared with their cleared hashes (--fast)")
     # --- upload package
     from .package import fingerprint
     if (prod.dir / "metadata.yaml").exists():
         built = read_json(prod.out / "youtube_metadata.json", {}).get("built_from")
         gate("package_current", built == fingerprint(prod, tl), "title, description, credits and chapters match this version of the film" if built else "no upload package, or one made before this check existed; run `package`")
+    else: add("package_current", "SKIP", "no metadata.yaml, so no upload package to check")
     # --- facts
     fc = prod.dir / "research" / "factcheck.yaml"
     if not fc.exists():
@@ -168,7 +186,7 @@ def check(prod: Production, video, tl, fast=False, draft=False):
         un = [s["id"] for s in prod.segments() if not s.get("claims") and not s.get("no_claims")]
         gate("claims_mapped", not un, f"{len(un)} segments neither cite claims nor are marked no_claims", un, soft=True)
     n = {k: sum(r["status"] == k for r in R) for k in ("PASS", "WARN", "FAIL", "SKIP")}
-    rep = {"video": str(video), "sha256": file_sha(video), "summary": n, "verdict": "FAIL" if n["FAIL"] else "INCOMPLETE" if n["SKIP"] else "PASS", "checks": R}
+    rep = {"video": str(video), "sha256": file_sha(video), "metadata_sha256": file_sha(prod.out / "youtube_metadata.json") if (prod.out / "youtube_metadata.json").exists() else None, "summary": n, "verdict": "FAIL" if n["FAIL"] else "INCOMPLETE" if n["SKIP"] else "PASS", "checks": R}
     write_json(prod.out / "qa_report.json", rep)
     md = [f"# Automated QA: {prod.slug}", "", f"**{rep['verdict']}**: {n['PASS']} passed, {n['WARN']} warnings, {n['FAIL']} failed, {n['SKIP']} skipped.", "",
           "These checks cover integrity, sound, sync, rights records and fact-check coverage. They do not judge whether the film is good; see `review.md`.", "", "| Check | Result | Detail |", "|---|---|---|"]

@@ -32,6 +32,8 @@
 | The interest-rate chart drew ahead of the voice, and left out an earlier rise that complicates the story | The line now stops at each point until it is spoken, and the chart shows the whole period |
 | Changing one chart re-rendered every scene | A scene's cache key now covers only the shot types it uses |
 | Fast lines gave captions too quick to read | Fast clauses stay with the next one, and a cue may appear up to 0.4 s early. The reading-speed limit was not changed |
+| After a stopped render, a corrected film could be assembled from the old scenes, and QA passed it | A code reviewer proved it with a stand-in. Scenes, mix and film now record what they were made from, and QA has a `film_is_current` check |
+| A line changed in the script but not re-recorded was fact-checked in its new form while the film still spoke the old one | The timeline step stops until `voice` is run |
 | Wikimedia refuses rapid downloads | Fetch slowly, prefer the Library of Congress and the Internet Archive |
 
 ## Not done, deliberately

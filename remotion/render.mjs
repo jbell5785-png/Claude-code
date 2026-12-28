@@ -26,7 +26,8 @@ const typeFile = Object.fromEntries([...shotIndex.matchAll(/(\w+): (\w+)[,\n}]/g
 const srcOf = (s) => {
   const files = [...new Set(s.shots.map((x) => typeFile[x.type]))].sort();
   if (files.includes(undefined)) throw new Error(`${s.id}: unknown shot type among ${s.shots.map((x) => x.type)}`);
-  return shared + sha(files);
+  const data = s.shots.filter((x) => x.geo).map((x) => path.join(here, 'public', x.geo));  // map data is read by path, so its content must count
+  return shared + sha(files) + (data.length ? sha(data) : '');
 };
 
 fs.mkdirSync(mode === 'thumb' ? path.dirname(dest) : dest, {recursive: true});
@@ -47,22 +48,25 @@ if (mode === 'thumb') {
     await renderStill({...base, composition, inputProps: ip, frame: Math.min(s.frames - 1, Math.round(sec * props.fps)), output: path.join(dest, `${id}_${sec}.jpeg`), imageFormat: 'jpeg', scale: 0.5});
   }
 } else {
-  const index = {};
+  const index = {_timeline: crypto.createHash('sha256').update(fs.readFileSync(input)).digest('hex')};
+  const nameOf = (s) => `${s.id}.${crypto.createHash('sha256').update(srcOf(s) + JSON.stringify(sceneProps(s)) + draft).digest('hex').slice(0, 16)}.mp4`;
+  for (const s of props.scenes) index[s.id] = nameOf(s);
+  // Written first: after a kill, assemble must see the scenes that are still missing, not the previous set.
+  const ix = path.join(dest, draft ? 'index.draft.json' : 'index.json');
+  if (!rest.includes('--plan')) { fs.writeFileSync(ix + '.tmp', JSON.stringify(index, null, 1)); fs.renameSync(ix + '.tmp', ix); }
   for (const s of props.scenes) {
     const ip = sceneProps(s);
-    const h = crypto.createHash('sha256').update(srcOf(s) + JSON.stringify(ip) + draft).digest('hex').slice(0, 16);
-    const file = path.join(dest, `${s.id}.${h}.mp4`); index[s.id] = path.basename(file);
+    const file = path.join(dest, index[s.id]);
     if (pick && !pick.includes(s.id)) continue;
     if (rest.includes('--plan')) { console.log(`${fs.existsSync(file) ? 'cached' : 'todo'} ${s.id} ${index[s.id]}`); continue; }
     if (fs.existsSync(file)) { console.log(`cached ${s.id}`); continue; }
     const t = Date.now();
     const composition = await selectComposition({...base, id: 'Scene', inputProps: ip});
     await renderMedia({...base, composition, inputProps: ip, codec: 'h264', crf: draft ? 26 : 19, x264Preset: draft ? 'ultrafast' : 'medium', pixelFormat: 'yuv420p', colorSpace: 'bt709', muted: true, jpegQuality: 92,
-      scale: draft ? 0.5 : 1, concurrency: Number(process.env.STUDIO_CONCURRENCY || 4), outputLocation: file + '.part.mp4', offthreadVideoCacheSizeInBytes: 1.5e9});
-    fs.renameSync(file + '.part.mp4', file);
+      scale: draft ? 0.5 : 1, concurrency: Number(process.env.STUDIO_CONCURRENCY || 4), outputLocation: `${file}.${process.pid}.part.mp4`, offthreadVideoCacheSizeInBytes: 1.5e9});
+    fs.renameSync(`${file}.${process.pid}.part.mp4`, file);
     console.log(`rendered ${s.id} ${s.frames}f in ${((Date.now() - t) / 1000).toFixed(0)}s`);
   }
-  if (!rest.includes('--plan')) fs.writeFileSync(path.join(dest, draft ? 'index.draft.json' : 'index.json'), JSON.stringify(index, null, 1));
 }
 await browser.close({silent: true});
 process.exit(0);

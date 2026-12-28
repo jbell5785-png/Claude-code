@@ -57,7 +57,7 @@ def _walk(o, fn):
     return o
 
 
-def build(prod: Production):
+def build(prod: Production, write=True):
     sb, seg = prod.storyboard(), {s["id"]: s for s in prod.segments()}
     tim = read_json(prod.dir / "audio" / "narration" / "timing.json", {})
     man, fps = prod.manifest(), prod.fps
@@ -69,6 +69,8 @@ def build(prod: Production):
             if sid not in tim or sid not in seg:
                 errors.append(f"{sc['id']}: segment {sid} missing or not voiced"); continue
             used.append(sid)
+            if [w[0] for w in tim[sid]["words"]] != seg[sid]["text"].split():
+                errors.append(f"{sc['id']}: the text of {sid} changed after it was voiced; run `voice` first"); continue
             starts[sid] = t
             words += [[w, a + t, b + t, sid] for w, a, b in tim[sid]["words"]]
             t += tim[sid]["dur"] + float(seg[sid].get("pause", 0.35))
@@ -103,12 +105,15 @@ def build(prod: Production):
                     if man[y["asset"]].get("crop"):  # the clean picture area recorded with the asset, unless the shot sets its own
                         cfg.setdefault("crop", man[y["asset"]]["crop"])
                     cfg["kind"] = s["type"]
-                    h = digest(man[y["asset"]].get("sha256") or file_sha(src), cfg, s["len"], fps, prod.size, "p3")
+                    h = digest(file_sha(src), cfg, s["len"], fps, prod.size, "p3")
                     s["src"] = f"{prod.slug}/plates/{h}.mp4"
                     s["credit"] = s.get("credit", man[y["asset"]].get("credit", ""))
                     jobs.append((str(src), str(pub / "plates" / f"{h}.mp4"), s["len"], fps, prod.size, cfg))
                 elif y.get("asset"):
-                    y["src"] = f"{prod.slug}/stills/{y['asset']}.jpg"
+                    a = man[y["asset"]]; src = prod.dir / a["path"]
+                    if not src.exists():
+                        errors.append(f"asset file missing: {src}"); continue
+                    y["src"] = f"{prod.slug}/stills/{y['asset']}.{digest(file_sha(src), a.get('crop'), a.get('levels', True))}.jpg"
         scenes.append({"id": sc["id"], "chapter": sc.get("chapter"), "start": t0 / fps, "frames": n, "fps": fps, "shots": shots,
                        "overlays": [_walk(copy.deepcopy(o), safe) for o in sc.get("overlays", [])],
                        "sfx": [_walk(copy.deepcopy(o), safe) for o in sc.get("sfx", [])],
@@ -122,6 +127,8 @@ def build(prod: Production):
     if errors:
         raise SystemExit("Storyboard errors:\n  " + "\n  ".join(errors))
     tl = {"slug": prod.slug, "fps": fps, "size": prod.size, "frames": t0, "duration": t0 / fps, "theme": prod.channel.get("theme", {}), "scenes": scenes}
+    if not write:
+        return tl, jobs
     write_json(prod.build / "timeline.json", tl)
     print(f"timeline: {len(scenes)} scenes, {sum(len(s['shots']) for s in scenes)} shots, {t0/fps/60:.2f} min")
     return tl, jobs
@@ -137,10 +144,10 @@ def export_stills(prod, tl):
         for s in sc["shots"]:
             for y in [s] + [x for x in s.get("panels", []) if isinstance(x, dict)]:
                 if y.get("src", "").endswith(".jpg"):
-                    a, p = man[y["asset"]], d / f"{y['asset']}.jpg"
+                    a, p = man[y["asset"]], PUBLIC / y["src"]
                     src = prod.dir / a["path"]
-                    if p.exists() and p.stat().st_mtime > src.stat().st_mtime:
+                    if p.exists():
                         continue
                     img = load_still(src, a.get("crop"), a.get("levels", True))
                     k = min(1, 2400 / max(img.shape[:2]))
-                    cv2.imwrite(str(p), cv2.resize(img, None, fx=k, fy=k, interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 92])
+                    tmp = p.with_suffix(".part.jpg"); cv2.imwrite(str(tmp), cv2.resize(img, None, fx=k, fy=k, interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 92]); tmp.replace(p)

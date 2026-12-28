@@ -56,7 +56,7 @@ def align(prod: Production, model="base.en"):
     m = None
     for s in prod.segments():
         words = s["text"].split()
-        h = digest(idx[s["id"]]["hash"], words, model, 2)
+        e = idx[s["id"]]; h = digest(e["hash"], words, model, 2, *([e["audio"]] if "audio" in e else []))
         if tim.get(s["id"], {}).get("hash") == h:
             continue
         m = m or WhisperModel(model, device="cpu", compute_type="int8", download_root=str(MODELS / "whisper"), local_files_only=True)
