@@ -1,0 +1,2 @@
+shorts:
+- {id: short1, title: "Who pays for a disaster?", from: "a@start", to: "b@end", focus: 0.5}

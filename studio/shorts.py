@@ -45,5 +45,5 @@ def build(prod: Production):
         f = float(s.get("focus", .5)); out = d / f"{s['id']}.mp4"
         run(["ffmpeg", "-y", "-v", "error", "-ss", f"{a:.3f}", "-t", f"{b-a:.3f}", "-i", film, "-filter_complex",
              f"[0:v]split[x][y];[x]scale=-2:1920,crop=1080:1920,gblur=40,eq=brightness=-0.16[bg];[y]crop=ih*4/5:ih:(iw-ih*4/5)*{f}:0,scale=1080:1350[fg];[bg][fg]overlay=0:285,ass={ass}[v]",
-             "-map", "[v]", "-map", "0:a", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k", "-af", f"afade=t=out:st={b-a-.4:.2f}:d=.4", "-movflags", "+faststart", out])
+             "-map", "[v]", "-map", "0:a", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k", "-af", f"afade=t=out:st={b-a-0.4:.2f}:d=0.4", "-movflags", "+faststart", out])
         print(f"short: {out} {b-a:.0f}s")

@@ -48,7 +48,7 @@ if (mode === 'thumb') {
     if (fs.existsSync(file)) { console.log(`cached ${s.id}`); continue; }
     const t = Date.now();
     const composition = await selectComposition({...base, id: 'Scene', inputProps: ip});
-    await renderMedia({...base, composition, inputProps: ip, codec: 'h264', crf: draft ? 26 : 16, x264Preset: draft ? 'ultrafast' : 'medium', pixelFormat: 'yuv420p', colorSpace: 'bt709', muted: true, jpegQuality: 92,
+    await renderMedia({...base, composition, inputProps: ip, codec: 'h264', crf: draft ? 26 : 19, x264Preset: draft ? 'ultrafast' : 'medium', pixelFormat: 'yuv420p', colorSpace: 'bt709', muted: true, jpegQuality: 92,
       scale: draft ? 0.5 : 1, concurrency: Number(process.env.STUDIO_CONCURRENCY || 4), outputLocation: file + '.part.mp4', offthreadVideoCacheSizeInBytes: 1.5e9});
     fs.renameSync(file + '.part.mp4', file);
     console.log(`rendered ${s.id} ${s.frames}f in ${((Date.now() - t) / 1000).toFixed(0)}s`);
