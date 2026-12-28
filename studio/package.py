@@ -41,6 +41,33 @@ def thumbnail(prod):
         print("thumbnail:", jpg)
 
 
+def dossier(prod, tl):
+    """script.md (what is said, when, over which pictures) and evidence.md (what each claim rests on), for a human reader."""
+    fc = {c["id"]: c for c in (read_yaml(prod.dir / "research" / "factcheck.yaml") or {}).get("claims", [])} if (prod.dir / "research" / "factcheck.yaml").exists() else {}
+    segs = {s["id"]: s for s in read_yaml(prod.dir / "script.yaml")["segments"]}
+    md = [f"# {read_yaml(prod.dir / 'script.yaml')['title']}", "", "Full narration with timings. Codes in brackets refer to `evidence.md`.", ""]
+    for sc in tl["scenes"]:
+        if sc.get("chapter"): md += [f"## {stamp(sc['start'])} {sc['chapter']}", ""]
+        for i in sc["segs"]:
+            i = i["id"] if isinstance(i, dict) else i
+            md += [segs[i]["text"].strip() + (f" [{', '.join(segs[i]['claims'])}]" if segs[i].get("claims") else ""), ""]
+        pics = [s["asset"] for s in sc["shots"] if s.get("asset")]
+        if pics: md += [f"*Pictures: {', '.join(dict.fromkeys(pics))}*", ""]
+    (prod.out / "script.md").write_text("\n".join(md), encoding="utf-8")
+    if not fc: return
+    used = [c for s in segs.values() for c in s.get("claims", [])]
+    ev = ["# Evidence", "", f"{len(set(used))} claims are cited by the script. Verdicts are those recorded by separate fact-checking agents in `research/factcheck.yaml`. Unless someone has signed them off, no person has confirmed them.", ""]
+    for i in sorted(set(used), key=lambda x: (x[0], int("".join(ch for ch in x if ch.isdigit()) or 0))):
+        c = fc.get(i, {})
+        ev += [f"## {i}: {c.get('status', 'no record').replace('_', ' ')}", "", str(c.get("claim", "")).strip(), ""]
+        if c.get("note"): ev += [f"Note: {str(c['note']).strip()}", ""]
+        for q in c.get("sources") or []:
+            if isinstance(q, dict): ev += [f"- {q.get('title', '')}. {q.get('url', '')}" + (f"\n  > {' '.join(str(q['quote']).split())}" if q.get("quote") else "")]
+            else: ev += [f"- {q}"]
+        ev += [""]
+    (prod.out / "evidence.md").write_text("\n".join(ev), encoding="utf-8")
+
+
 def build(prod: Production, tl):
     meta = read_yaml(prod.dir / "metadata.yaml")
     ch = [(sc["start"], sc["chapter"]) for sc in tl["scenes"] if sc.get("chapter")]
@@ -75,4 +102,5 @@ def build(prod: Production, tl):
     md = ["# Asset record", "", "| Asset | Title | Date | Source | Licence | Rights note |", "|---|---|---|---|---|---|"]
     md += [f"| {a['id']} | {a.get('title','')} | {a.get('date','')} | {a['source_url']} | {a['licence']} | {str(a.get('rights_note','')).replace('|','/').replace(chr(10),' ')} |" for a in used_assets(prod, tl)]
     (prod.out / "asset_record.md").write_text("\n".join(md), encoding="utf-8")
+    dossier(prod, tl)
     print(f"package: description {len(desc)} chars, {len(ch)} chapters, {len(tags)} tags")

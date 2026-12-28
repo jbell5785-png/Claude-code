@@ -15,7 +15,7 @@ Last updated 28 December 2026. "Tested" means it was run and its output looked a
 | Vertical Shorts | Run on the pipeline test and viewed |
 | Automated QA | Has caught real faults. See `docs/DECISIONS.md` |
 | Caching and resuming | Runs stopped part-way and resumed from the unchanged work |
-| Unit tests | 8, all passing |
+| Unit tests | 9, all passing |
 
 ## Implemented, partly tested
 | Part | What is missing |

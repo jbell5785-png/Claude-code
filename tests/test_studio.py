@@ -57,3 +57,19 @@ def test_publishing_is_off_by_default():
     p = Production.load("_demo")
     b = blockers(p, p.out / "nope.mp4")
     assert any("disabled" in x for x in b) and any("approval" in x for x in b)
+
+
+def test_recorded_crop_applies_unless_the_shot_overrides_it(tmp_path):
+    """Stereo cards once went on screen with both halves showing because the asset's crop was ignored."""
+    import json
+    from types import SimpleNamespace
+    from studio import timeline
+    (tmp_path / "audio/narration").mkdir(parents=True); (tmp_path / "p.jpg").write_bytes(b"x")
+    (tmp_path / "audio/narration/timing.json").write_text(json.dumps({"n1": {"dur": 4, "words": [["Gold", 0, .4]]}}))
+    man = {"p": {"path": "p.jpg", "sha256": "0", "crop": [.1, .1, .5, .9], "credit": "Archive"}}
+    shots = [{"type": "photo", "asset": "p"}, {"at": 2, "type": "photo", "asset": "p", "crop": [0, 0, 1, 1], "credit": "Archive, 1908"}]
+    prod = SimpleNamespace(dir=tmp_path, build=tmp_path / "build", slug="t", fps=24, size=[1920, 1080], channel={}, manifest=lambda: man,
+                           segments=lambda: [{"id": "n1", "text": "Gold"}], storyboard=lambda: {"scenes": [{"id": "s1", "segs": ["n1"], "shots": shots}]})
+    tl, jobs = timeline.build(prod)
+    assert [j[5]["crop"] for j in jobs] == [[.1, .1, .5, .9], [0, 0, 1, 1]]
+    assert [s["credit"] for s in tl["scenes"][0]["shots"]] == ["Archive", "Archive, 1908"]
