@@ -98,3 +98,14 @@ def test_dossier_without_a_script_title(tmp_path):
     (tmp_path / "script.yaml").write_text("segments: [{id: a, text: Hello., no_claims: true}]")
     dossier(SimpleNamespace(dir=tmp_path, out=tmp_path, slug="untitled"), {"scenes": [{"start": 0, "segs": ["a"], "shots": []}]})
     assert "Hello." in (tmp_path / "script.md").read_text()
+
+
+def test_captions_use_the_pause_before_a_fast_line_and_wrap_evenly():
+    slow = [[w, i * .6, i * .6 + .5, "a"] for i, w in enumerate("One tap was being turned off.".split())]
+    fast = [[w, 5 + i * .24, 5 + i * .24 + .2, "b"] for i, w in enumerate("Borrowers would have to find money elsewhere.".split())]
+    after = [[w, 6.72 + i * .4, 6.72 + i * .4 + .3, "c"] for i, w in enumerate("It was already very scarce there.".split())]
+    cs = captions({"duration": 20, "scenes": [{"start": 0, "words": slow + fast + after}]})
+    assert 4.55 <= cs[1][0] < 4.9 and cs[0][1] <= cs[1][0]
+    long = "So if both ever happened on the same morning, a great deal of money would depend".split()
+    cs = captions({"duration": 20, "scenes": [{"start": 0, "words": [[w, i * .3, i * .3 + .2, "c"] for i, w in enumerate(long)]}]})
+    assert all(len(l) <= 44 for *_, t in cs for l in t.split("\n"))

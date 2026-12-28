@@ -34,7 +34,7 @@ def captions(tl, max_line=42, max_dur=6.0, max_cps=19):
     for p, c in zip(cues, cues[1:]):  # a fast cue may appear up to 0.4 s early if the one before it can spare the time
         short = len(c[2]) / max_cps - (c[1] - c[0])
         if short > 0:
-            d = min(0.4, short, max(0, (p[1] - p[0]) - max(1.0, len(p[2]) / max_cps)))
+            d = min(0.4, short, max(0, c[0] - 0.04 - p[0] - max(1.0, len(p[2]) / max_cps)))  # includes any silence before it
             c[0] -= d; p[1] = min(p[1], c[0] - 0.04)
 
     def wrap(s):
@@ -43,7 +43,7 @@ def captions(tl, max_line=42, max_dur=6.0, max_cps=19):
         w, best = s.split(), None
         for i in range(1, len(w)):
             a, b = " ".join(w[:i]), " ".join(w[i:])
-            score = abs(len(a) - len(b)) + 100 * (max(len(a), len(b)) > max_line) - 6 * a.endswith((",", ".", ";"))
+            score = abs(len(a) - len(b)) + 50 * max(0, max(len(a), len(b)) - max_line) - 6 * a.endswith((",", ".", ";"))
             if best is None or score < best[0]:
                 best = (score, a + "\n" + b)
         return best[1]
