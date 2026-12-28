@@ -73,3 +73,20 @@ def test_recorded_crop_applies_unless_the_shot_overrides_it(tmp_path):
     tl, jobs = timeline.build(prod)
     assert [j[5]["crop"] for j in jobs] == [[.1, .1, .5, .9], [0, 0, 1, 1]]
     assert [s["credit"] for s in tl["scenes"][0]["shots"]] == ["Archive", "Archive, 1908"]
+
+
+def test_captions_keep_initials_and_pace():
+    from studio.assemble import captions
+    words = "It had a seventy-year-old man named J. P. Morgan.".split()
+    ws = [[w, i * .35, i * .35 + .3, "f7"] for i, w in enumerate(words)]
+    cs = captions({"duration": 8, "scenes": [{"start": 0, "words": ws}]})
+    assert len(cs) == 1 and "J. P. Morgan" in cs[0][2].replace("\n", " ")
+
+
+def test_package_fingerprint_changes_with_metadata(tmp_path):
+    from types import SimpleNamespace
+    from studio.package import fingerprint
+    (tmp_path / "metadata.yaml").write_text("title: A")
+    prod, tl = SimpleNamespace(dir=tmp_path, manifest=lambda: {}), {"scenes": [{"start": 0, "chapter": "x", "shots": []}]}
+    a = fingerprint(prod, tl); (tmp_path / "metadata.yaml").write_text("title: B")
+    assert a != fingerprint(prod, tl)

@@ -39,7 +39,7 @@ export const Route: React.FC<any> = ({at, cam, places = [], routes = [], title, 
             {q.sub ? <text x={x + (q.dx ?? 26)} y={y + (q.dy ?? 14) + 38} textAnchor={(q.dx ?? 26) < 0 ? 'end' : 'start'} fill={t.paper} fontFamily={SANS} fontSize={30} style={{paintOrder: 'stroke', stroke: '#0B0C0F', strokeWidth: 7}}>{q.sub}</text> : null}</g>;})}
       </svg>
       {title ? <div style={{position: 'absolute', left: 96, top: 84, fontFamily: HEAD, fontSize: 80, opacity: ramp(f, at, 12)}}>{title}</div> : null}
-      {note ? <div style={{position: 'absolute', left: 84, bottom: 40, padding: '4px 12px', borderRadius: 4, background: 'rgba(10,11,14,.6)', fontFamily: SANS, fontSize: 25, opacity: 0.8 * ramp(f, at + 10, 12)}}>{note}</div> : null}
+      {note ? <div style={{position: 'absolute', left: 84, bottom: 40, padding: '4px 12px', borderRadius: 4, background: 'rgba(10,11,14,.8)', fontFamily: SANS, fontSize: 31, opacity: 0.98 * ramp(f, at + 10, 12)}}>{note}</div> : null}
     </Desk>
   );
 };
@@ -71,7 +71,7 @@ export const City: React.FC<any> = ({at, geo, center, scale, zoomTo = 1.06, len,
           <text x={x + (q.dx ?? 22)} y={y + (q.dy ?? 12)} textAnchor={(q.dx ?? 22) < 0 ? 'end' : 'start'} fill={t.paper} fontFamily={SANS} fontWeight={600} fontSize={34} style={{paintOrder: 'stroke', stroke: '#0B0C0F', strokeWidth: 8}}>{q.name}</text></g>;})}
       </svg>
       {title ? <div style={{position: 'absolute', left: 96, top: 84, fontFamily: HEAD, fontSize: 80, opacity: ramp(f, at, 12)}}>{title}</div> : null}
-      {note ? <div style={{position: 'absolute', left: 84, bottom: 40, padding: '4px 12px', borderRadius: 4, background: 'rgba(10,11,14,.6)', fontFamily: SANS, fontSize: 25, opacity: 0.85 * ramp(f, at + 10, 12)}}>{note}</div> : null}
+      {note ? <div style={{position: 'absolute', left: 84, bottom: 40, padding: '4px 12px', borderRadius: 4, background: 'rgba(10,11,14,.8)', fontFamily: SANS, fontSize: 31, opacity: 0.98 * ramp(f, at + 10, 12)}}>{note}</div> : null}
     </Desk>
   );
 };

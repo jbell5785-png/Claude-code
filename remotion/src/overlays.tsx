@@ -16,7 +16,7 @@ const Slug: React.FC<O> = ({at, until, place, time}) => {
     <div style={{position: 'absolute', left: 96, top: 84, opacity: p, textShadow: shadow}}>
       <div style={{height: 5, width: 64 * ramp(f, at, 20), background: t.accent, marginBottom: 16}} />
       <div style={{fontFamily: HEAD, fontSize: 66, lineHeight: 1, letterSpacing: 1.5, textTransform: 'uppercase'}}>{place}</div>
-      {time ? <div style={{fontFamily: MONO, fontSize: 30, marginTop: 10}}>{time}</div> : null}
+      {time ? <div style={{fontFamily: MONO, fontSize: 33, marginTop: 14, display: 'inline-block', padding: '3px 14px', marginLeft: -14, borderRadius: 4, background: 'rgba(10,11,14,.62)'}}>{time}</div> : null}
     </div></>
   );
 };
@@ -31,7 +31,7 @@ const LowerThird: React.FC<O> = ({at, until, name, role, side = 'left'}) => {
   );
 };
 /** Big figure over picture. value counts up from `from`. */
-const Figure: React.FC<O> = ({at, until, value, from = 0, prefix = '', suffix = '', label, decimals = 0, dur = 26, pos = 'left', color}) => {
+const Figure: React.FC<O> = ({at, until, value, from = 0, prefix = '', suffix = '', label, decimals = 0, dur = 11, pos = 'left', color}) => {
   const f = useSceneFrame(), t = useTheme(), p = inOut(f, at, until, 8);
   const v = from + (value - from) * ramp(f, at, dur, out);
   const place: any = pos === 'center' ? {left: 0, right: 0, textAlign: 'center', top: '34%'} : pos === 'right' ? {right: 96, bottom: 116, textAlign: 'right'} : {left: 96, bottom: 116};
@@ -54,7 +54,7 @@ const Stamp: React.FC<O> = ({at, until, text, x = 50, y = 50, rot = -8, size = 1
   const f = useSceneFrame(), t = useTheme(), k = ramp(f, at, 5, io), p = inOut(f, at, until, 3), c = (t as any)[color] ?? color;
   return (
     <div style={{position: 'absolute', left: `${x}%`, top: `${y}%`, opacity: p * 0.94, transform: `translate(-50%,-50%) rotate(${rot}deg) scale(${1.7 - 0.7 * k})`,
-      border: `9px solid ${c}`, borderRadius: 10, padding: '8px 40px 14px', color: c, fontFamily: HEAD, fontSize: size, lineHeight: 1.05, letterSpacing: 5, textTransform: 'uppercase', whiteSpace: 'nowrap', background: 'rgba(11,12,15,.32)'}}>{text}</div>
+      border: `9px solid ${c}`, borderRadius: 10, padding: '8px 40px 14px', color: c, fontFamily: HEAD, fontSize: size, lineHeight: 1.05, letterSpacing: 5, textTransform: 'uppercase', whiteSpace: 'nowrap', background: 'rgba(11,12,15,.76)'}}>{text}</div>
   );
 };
 /** Quotation over a darkened picture, revealed in speech time. */
@@ -72,7 +72,7 @@ const Quote: React.FC<O> = ({at, until, text, by, dim = 0.62, size = 64, step = 
 /** Archive credit; small, always legible. */
 const Credit: React.FC<O> = ({at, until, text}) => {
   const f = useSceneFrame();
-  return <div style={{position: 'absolute', right: 44, bottom: 30, fontFamily: SANS, fontSize: 23, padding: '4px 12px', borderRadius: 4, background: 'rgba(10,11,14,.55)', opacity: 0.92 * inOut(f, at, until, 8)}}>{text}</div>;
+  return <div style={{position: 'absolute', right: 44, bottom: 30, fontFamily: SANS, fontSize: 26, padding: '4px 12px', borderRadius: 4, background: 'rgba(10,11,14,.8)', opacity: 0.98 * inOut(f, at, until, 8)}}>{text}</div>;
 };
 /** Point at something in a picture. */
 const Callout: React.FC<O> = ({at, until, x, y, dx = 180, dy = -140, text, r = 34}) => {

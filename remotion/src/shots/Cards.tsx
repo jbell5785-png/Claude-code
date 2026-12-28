@@ -54,9 +54,9 @@ export const End: React.FC<any> = ({at, line, channel, next, credits}) => {
         <div style={{fontFamily: SERIF, fontStyle: 'italic', fontSize: 44, marginTop: 18, lineHeight: 1.25, opacity: ramp(f, at + 14, 14)}}>{line}</div>
         <div style={{fontFamily: SANS, fontSize: 25, marginTop: 60, lineHeight: 1.45, opacity: 0.85 * ramp(f, at + 24, 14), whiteSpace: 'pre-line'}}>{credits}</div>
       </div>
-      {/* Clear zone for YouTube end-screen elements (video card 16:9). */}
-      <div style={{position: 'absolute', right: 130, top: 330, width: 700, height: 394, border: `3px solid ${t.dim}`, opacity: 0.8 * ramp(f, at + 18, 14), borderRadius: 6}} />
-      <div style={{position: 'absolute', right: 130, top: 744, width: 700, fontFamily: SANS, fontWeight: 600, fontSize: 32, opacity: ramp(f, at + 24, 14)}}>{next}</div>
+      {/* Clear zone for a YouTube end-screen video (16:9). Drawn only when there is a next film to link. */}
+      {next ? <><div style={{position: 'absolute', right: 130, top: 330, width: 700, height: 394, border: `3px solid ${t.dim}`, opacity: 0.8 * ramp(f, at + 18, 14), borderRadius: 6}} />
+        <div style={{position: 'absolute', right: 130, top: 744, width: 700, fontFamily: SANS, fontWeight: 600, fontSize: 32, opacity: ramp(f, at + 24, 14)}}>{next}</div></> : null}
     </Desk>
   );
 };

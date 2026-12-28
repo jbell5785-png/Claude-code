@@ -22,14 +22,19 @@ def captions(tl, max_line=42, max_dur=6.0, max_cps=19):
                 cur.append(w)
                 txt = " ".join(x[0] for x in cur)
                 nxt = words[i + 1] if i + 1 < len(words) else None
-                end_sent = bool(re.search(r"[.?!][\"”’]?$", w[0]))
-                soft = bool(re.search(r"[,;:—][\"”’]?$", w[0])) and len(txt) > max_line
+                end_sent = bool(re.search(r"[.?!][\"”’]?$", w[0])) and not re.fullmatch(r"[\"“‘]?[A-Z]\.", w[0])  # "J." is an initial
+                soft = bool(re.search(r"[,;:—][\"”’]?$", w[0])) and len(txt) > max_line and len(txt) / max(.1, w[2] - cur[0][1]) <= 21  # a fast clause stays with the next one
                 if not nxt or len(txt) + 1 + len(nxt[0]) > 2 * max_line - 4 or (end_sent and len(txt) > 20) or soft or nxt[2] - cur[0][1] > max_dur:
                     cues.append([cur[0][1], cur[-1][2], txt]); cur = []
     for i, c in enumerate(cues):  # hold long enough to read, never overlapping the next cue
         lim = cues[i + 1][0] - 0.04 if i + 1 < len(cues) else tl["duration"]
         c[1] = max(c[1], min(lim, max(c[1] + 0.35, c[0] + len(c[2]) / max_cps, c[0] + 1.0)))
         c[1] = min(c[1], lim)
+    for p, c in zip(cues, cues[1:]):  # a fast cue may appear up to 0.4 s early if the one before it can spare the time
+        short = len(c[2]) / max_cps - (c[1] - c[0])
+        if short > 0:
+            d = min(0.4, short, max(0, (p[1] - p[0]) - max(1.0, len(p[2]) / max_cps)))
+            c[0] -= d; p[1] = min(p[1], c[0] - 0.04)
 
     def wrap(s):
         if len(s) <= max_line:

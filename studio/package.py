@@ -41,6 +41,14 @@ def thumbnail(prod):
         print("thumbnail:", jpg)
 
 
+def fingerprint(prod, tl):
+    """What the upload text depends on. QA compares it, so a package built before a late correction cannot slip through."""
+    import hashlib, json
+    parts = [(prod.dir / "metadata.yaml").read_text(encoding="utf-8"), [(round(sc["start"], 2), sc.get("chapter")) for sc in tl["scenes"]],
+             [(a["id"], a.get("credit"), a.get("licence")) for a in used_assets(prod, tl)]]
+    return hashlib.sha256(json.dumps(parts, ensure_ascii=False).encode()).hexdigest()[:16]
+
+
 def dossier(prod, tl):
     """script.md (what is said, when, over which pictures) and evidence.md (what each claim rests on), for a human reader."""
     fc = {c["id"]: c for c in (read_yaml(prod.dir / "research" / "factcheck.yaml") or {}).get("claims", [])} if (prod.dir / "research" / "factcheck.yaml").exists() else {}
@@ -83,7 +91,7 @@ def build(prod: Production, tl):
         credits.setdefault(a["credit"], []).append(a)
     lines = [meta["description"].strip(), "", "CHAPTERS"] + [f"{stamp(t)} {n}" for t, n in ch]
     lines += ["", "SOURCES"] + [f"- {s}" for s in meta["sources"]]
-    lines += ["", "PICTURES", f"Archive film and photographs: {'; '.join(credits)}. All are public domain or carry no known restrictions. Full item list: see the production's asset record.",
+    lines += ["", "PICTURES", f"Archive film and photographs: {'; '.join(credits)}. All are public domain or carry no known restrictions.",
               "", "HOW THIS WAS MADE", meta["disclosure"].strip()]
     desc = "\n".join(lines)
     if len(desc) > 5000: errors.append(f"description is {len(desc)} characters (limit 5000)")
@@ -98,7 +106,7 @@ def build(prod: Production, tl):
         "snippet": {"title": meta["title"], "description": desc, "tags": tags, "categoryId": str(meta.get("category", 27)), "defaultLanguage": "en", "defaultAudioLanguage": "en"},
         "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": bool(meta.get("contains_synthetic_media", True)), "embeddable": True, "license": "youtube"},
         "paidProductPlacementDetails": {"hasPaidProductPlacement": bool(meta.get("paid_placement", False))},
-        "alternate_titles": meta.get("alternate_titles", [])})
+        "alternate_titles": meta.get("alternate_titles", []), "built_from": fingerprint(prod, tl)})
     md = ["# Asset record", "", "| Asset | Title | Date | Source | Licence | Rights note |", "|---|---|---|---|---|---|"]
     md += [f"| {a['id']} | {a.get('title','')} | {a.get('date','')} | {a['source_url']} | {a['licence']} | {str(a.get('rights_note','')).replace('|','/').replace(chr(10),' ')} |" for a in used_assets(prod, tl)]
     (prod.out / "asset_record.md").write_text("\n".join(md), encoding="utf-8")

@@ -1,4 +1,5 @@
 import React from 'react';
+import {interpolate} from 'remotion';
 import {Desk, fmt, HEAD, io, out, ramp, SANS, SERIF, useSceneFrame, useTheme} from '../lib';
 
 const Head: React.FC<{title: string; sub?: string; at: number}> = ({title, sub, at}) => {
@@ -9,19 +10,19 @@ const Head: React.FC<{title: string; sub?: string; at: number}> = ({title, sub, 
 };
 const Note: React.FC<{note?: string; at: number}> = ({note, at}) => {
   const f = useSceneFrame();
-  return note ? <div style={{position: 'absolute', left: 150, bottom: 46, right: 150, fontFamily: SANS, fontSize: 25, opacity: 0.8 * ramp(f, at + 12, 14)}}>{note}</div> : null;
+  return note ? <div style={{position: 'absolute', left: 150, bottom: 46, right: 150, fontFamily: SANS, fontSize: 31, opacity: 0.95 * ramp(f, at + 12, 14)}}>{note}</div> : null;
 };
 
 /** Horizontal bars on a shared zero baseline. items: [{label, value, at, hot, display}] */
 export const Bars: React.FC<any> = ({at, title, sub, items, prefix = '', suffix = '', max, note, decimals = 0}) => {
   const f = useSceneFrame(), t = useTheme(), M = max ?? Math.max(...items.map((i: any) => i.value));
-  const H = Math.min(150, 640 / items.length);
+  const H = Math.min(items.length < 3 ? 230 : 150, 640 / items.length);
   return (
     <Desk>
       <Head {...{title, sub, at}} />
       <div style={{position: 'absolute', left: 150, right: 150, top: 290}}>
         {items.map((it: any, i: number) => {
-          const k = ramp(f, it.at ?? at + i * 6, 26, out);
+          const k = ramp(f, it.at ?? at + i * 6, 14, out);
           return <div key={i} style={{height: H, marginBottom: 26, opacity: Math.min(1, k * 4)}}>
             <div style={{fontFamily: SANS, fontWeight: 600, fontSize: 34, marginBottom: 8}}>{it.label}</div>
             <div style={{display: 'flex', alignItems: 'center', gap: 24}}>
@@ -40,7 +41,10 @@ export const Line: React.FC<any> = ({at, len, title, sub, data, yMin, yMax, yTic
   const f = useSceneFrame(), t: any = useTheme(), X0 = 260, X1 = 1760, Y0 = 880, Y1 = 290;
   const xs = data.map((d: any) => d[0]), xa = Math.min(...xs), xb = Math.max(...xs);
   const sx = (x: number) => X0 + (X1 - X0) * (x - xa) / (xb - xa), sy = (y: number) => Y0 + (Y1 - Y0) * (y - yMin) / (yMax - yMin);
-  const p = ramp(f, at + 8, (until ?? at + len * 0.7) - at - 8, (x) => x), xe = X0 + (X1 - X0) * p;
+  const end = until ?? at + len * 0.7, km = marks.filter((m: any) => m.at > at + 9 && m.at < end - 1);
+  // The line reaches each marked point as its mark is spoken, never before, so the chart cannot give the story away.
+  const kt = [at + 8, ...km.map((m: any) => m.at), end], kx = [X0, ...km.map((m: any) => sx(m.x) - 6), X1 + 6];
+  const xe = interpolate(f, kt, kx, {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   let d = ''; data.forEach(([x, y]: any, i: number) => {d += i ? (step ? `H${sx(x)}V${sy(y)}` : `L${sx(x)},${sy(y)}`) : `M${sx(x)},${sy(y)}`;});
   return (
     <Desk lines={false}>

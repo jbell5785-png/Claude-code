@@ -149,6 +149,11 @@ def check(prod: Production, video, tl, fast=False, draft=False):
         if not p.exists(): bad.append(f"{u}: file missing")
         elif not fast and m.get("sha256") and file_sha(p) != m["sha256"]: bad.append(f"{u}: file changed since it was cleared")
     gate("asset_provenance", not bad, f"{len(used)} assets used, {len(bad)} problems", bad)
+    # --- upload package
+    from .package import fingerprint
+    if (prod.dir / "metadata.yaml").exists():
+        built = read_json(prod.out / "youtube_metadata.json", {}).get("built_from")
+        gate("package_current", built == fingerprint(prod, tl), "title, description, credits and chapters match this version of the film" if built else "no upload package, or one made before this check existed; run `package`")
     # --- facts
     fc = prod.dir / "research" / "factcheck.yaml"
     if not fc.exists():

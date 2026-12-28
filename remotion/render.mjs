@@ -17,9 +17,17 @@ const draft = rest.includes('--draft'), pick = rest.find((r) => !r.startsWith('-
 const props = JSON.parse(fs.readFileSync(input, 'utf8'));
 const exe = process.env.STUDIO_CHROME || ['/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell'].find((p) => fs.existsSync(p)) || null;
 const walk = (d) => fs.readdirSync(d, {withFileTypes: true}).flatMap((e) => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
-const srcHash = crypto.createHash('sha256');
-for (const f of walk(path.join(here, 'src')).sort()) if (!f.endsWith('Thumb.tsx')) srcHash.update(fs.readFileSync(f));
-const src = srcHash.digest('hex');
+// A scene depends on the shared code plus the files of the shot types it uses, so editing one chart does not re-render every map.
+const shotsDir = path.join(here, 'src/shots'), shotIndex = fs.readFileSync(path.join(shotsDir, 'index.tsx'), 'utf8');
+const sha = (files) => {const h = crypto.createHash('sha256'); for (const f of files) h.update(fs.readFileSync(f)); return h.digest('hex');};
+const shared = sha(walk(path.join(here, 'src')).sort().filter((f) => !f.endsWith('Thumb.tsx') && (!f.startsWith(shotsDir + path.sep) || f.endsWith('index.tsx'))));
+const fileOf = Object.fromEntries([...shotIndex.matchAll(/import \{([^}]+)\} from '\.\/(\w+)'/g)].flatMap((m) => m[1].split(',').map((n) => [n.trim(), m[2]])));
+const typeFile = Object.fromEntries([...shotIndex.matchAll(/(\w+): (\w+)[,\n}]/g)].filter((m) => fileOf[m[2]]).map((m) => [m[1], path.join(shotsDir, fileOf[m[2]] + '.tsx')]));
+const srcOf = (s) => {
+  const files = [...new Set(s.shots.map((x) => typeFile[x.type]))].sort();
+  if (files.includes(undefined)) throw new Error(`${s.id}: unknown shot type among ${s.shots.map((x) => x.type)}`);
+  return shared + sha(files);
+};
 
 fs.mkdirSync(mode === 'thumb' ? path.dirname(dest) : dest, {recursive: true});
 const publicDir = path.join(here, 'public'); fs.mkdirSync(publicDir, {recursive: true});
@@ -42,9 +50,10 @@ if (mode === 'thumb') {
   const index = {};
   for (const s of props.scenes) {
     const ip = sceneProps(s);
-    const h = crypto.createHash('sha256').update(src + JSON.stringify(ip) + draft).digest('hex').slice(0, 16);
+    const h = crypto.createHash('sha256').update(srcOf(s) + JSON.stringify(ip) + draft).digest('hex').slice(0, 16);
     const file = path.join(dest, `${s.id}.${h}.mp4`); index[s.id] = path.basename(file);
     if (pick && !pick.includes(s.id)) continue;
+    if (rest.includes('--plan')) { console.log(`${fs.existsSync(file) ? 'cached' : 'todo'} ${s.id} ${index[s.id]}`); continue; }
     if (fs.existsSync(file)) { console.log(`cached ${s.id}`); continue; }
     const t = Date.now();
     const composition = await selectComposition({...base, id: 'Scene', inputProps: ip});
@@ -53,7 +62,7 @@ if (mode === 'thumb') {
     fs.renameSync(file + '.part.mp4', file);
     console.log(`rendered ${s.id} ${s.frames}f in ${((Date.now() - t) / 1000).toFixed(0)}s`);
   }
-  fs.writeFileSync(path.join(dest, draft ? 'index.draft.json' : 'index.json'), JSON.stringify(index, null, 1));
+  if (!rest.includes('--plan')) fs.writeFileSync(path.join(dest, draft ? 'index.draft.json' : 'index.json'), JSON.stringify(index, null, 1));
 }
 await browser.close({silent: true});
 process.exit(0);

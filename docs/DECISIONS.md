@@ -27,6 +27,11 @@
 | Both halves of stereo cards showed on screen | The recorded crop was not being applied to photographs. It now applies to every shot by default. Found by looking at frames, not by a check |
 | A genuine quotation was used to mean something its author did not | The independent fact-checker caught it. Checkers now read the passage around a quotation, not only the quotation |
 | Archive pictures were cleared but wrongly dated for the scene (a 1908 picture for a 1907 bank run) | Each asset record carries a caution, and the shot's on-screen credit gives the true date |
+| The first full cut passed nearly every automatic check and still had 36 real defects | Four reviewers with different briefs plus a verifier, then a second pass. Plan for two passes on every film |
+| The upload package was built before the last corrections, so the description carried withdrawn claims | The package stores a fingerprint of what it was built from. QA fails if it no longer matches |
+| The interest-rate chart drew ahead of the voice, and left out an earlier rise that complicates the story | The line now stops at each point until it is spoken, and the chart shows the whole period |
+| Changing one chart re-rendered every scene | A scene's cache key now covers only the shot types it uses |
+| Fast lines gave captions too quick to read | Fast clauses stay with the next one, and a cue may appear up to 0.4 s early. The reading-speed limit was not changed |
 | Wikimedia refuses rapid downloads | Fetch slowly, prefer the Library of Congress and the Internet Archive |
 
 ## Not done, deliberately

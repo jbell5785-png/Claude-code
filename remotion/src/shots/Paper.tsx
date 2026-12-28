@@ -26,7 +26,7 @@ export const Clause: React.FC<any> = ({at, len, heading, body, marks = [], note,
           })}
         </div>
       </div>
-      {note ? <div style={{position: 'absolute', left: 250, bottom: 58, fontFamily: SANS, fontSize: 25, opacity: 0.8 * ramp(f, at + 14, 14)}}>{note}</div> : null}
+      {note ? <div style={{position: 'absolute', left: 250, bottom: 58, fontFamily: SANS, fontSize: 31, opacity: 0.95 * ramp(f, at + 14, 14)}}>{note}</div> : null}
     </Desk>
   );
 };
@@ -42,7 +42,7 @@ export const Telegram: React.FC<any> = ({at, header, to, text, cps = 22, fps = 2
         <div style={{fontFamily: SANS, fontSize: 30, margin: '24px 0 40px'}}>{to}</div>
         <div style={{fontFamily: MONO, fontWeight: 600, fontSize: 52, lineHeight: 1.5, textTransform: 'uppercase'}}>{text.slice(0, n)}<span style={{opacity: n < text.length && f % 12 < 7 ? 1 : 0}}>▌</span></div>
       </div>
-      {note ? <div style={{position: 'absolute', left: 300, bottom: 70, fontFamily: SANS, fontSize: 25, opacity: 0.8 * k}}>{note}</div> : null}
+      {note ? <div style={{position: 'absolute', left: 300, bottom: 70, fontFamily: SANS, fontSize: 31, opacity: 0.95 * k}}>{note}</div> : null}
     </Desk>
   );
 };
@@ -52,20 +52,20 @@ export const Ledger: React.FC<any> = ({at, title, cols, rows, note, size = 46}) 
   const f = useSceneFrame(), t = useTheme(), w = cols.length === 3 ? '1.5fr 1fr 1fr' : '1.8fr 1fr';
   return (
     <Desk>
-      <div style={{position: 'absolute', left: 150, right: 150, top: 100}}>
+      <div style={{position: 'absolute', left: 150, right: 150, top: 90, bottom: 130, display: 'flex', flexDirection: 'column', justifyContent: 'center'}}>
         <div style={{fontFamily: HEAD, fontSize: 88, lineHeight: 1, opacity: ramp(f, at, 12)}}>{title}</div>
         <div style={{display: 'grid', gridTemplateColumns: w, gap: 30, fontFamily: SANS, fontWeight: 600, fontSize: 28, color: t.gold, borderBottom: `3px solid ${t.gold}`, padding: '30px 0 14px', opacity: ramp(f, at + 4, 12)}}>
           {cols.map((c: string, i: number) => <div key={i} style={{textAlign: i ? 'right' : 'left'}}>{c}</div>)}</div>
         {rows.map((r: any, i: number) => {
           const k = ramp(f, r.at, 14);
-          return <div key={i} style={{display: 'grid', gridTemplateColumns: w, gap: 30, alignItems: 'baseline', padding: '19px 0', borderBottom: `1px solid rgba(239,230,214,.22)`, opacity: k, transform: `translateX(${(1 - k) * -26}px)`, color: r.hot ? t.accent : t.paper}}>
+          return <div key={i} style={{display: 'grid', gridTemplateColumns: w, gap: 30, alignItems: 'baseline', padding: '32px 0', borderBottom: `1px solid rgba(239,230,214,.22)`, opacity: k, transform: `translateX(${(1 - k) * -26}px)`, color: r.hot ? t.accent : t.paper}}>
             <div style={{fontFamily: SERIF, fontSize: size}}>{r.a}</div>
             <div style={{fontFamily: HEAD, fontSize: size * 1.28, textAlign: 'right', lineHeight: 1}}>{r.b}</div>
             {cols.length === 3 ? <div style={{fontFamily: HEAD, fontSize: size * 1.28, textAlign: 'right', lineHeight: 1}}>{r.c}</div> : null}
           </div>;
         })}
       </div>
-      {note ? <div style={{position: 'absolute', left: 150, bottom: 52, fontFamily: SANS, fontSize: 25, opacity: 0.8 * ramp(f, at + 12, 14)}}>{note}</div> : null}
+      {note ? <div style={{position: 'absolute', left: 150, bottom: 52, fontFamily: SANS, fontSize: 31, opacity: 0.95 * ramp(f, at + 12, 14)}}>{note}</div> : null}
     </Desk>
   );
 };
