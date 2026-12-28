@@ -12,7 +12,7 @@ export const Plate: React.FC<any> = ({src, credit, dim = 0, at}) => (
 );
 export const CreditTag: React.FC<{text: string; at: number}> = ({text, at}) => {
   const f = useSceneFrame();
-  return <div style={{position: 'absolute', right: 44, bottom: 30, fontFamily: SANS, fontSize: 22, opacity: 0.75 * ramp(f, at, 10), textShadow: '0 1px 8px #000, 0 0 2px #000'}}>{text}</div>;
+  return <div style={{position: 'absolute', right: 44, bottom: 30, fontFamily: SANS, fontSize: 23, padding: '4px 12px', borderRadius: 4, background: 'rgba(10,11,14,.55)', opacity: 0.92 * ramp(f, at, 10)}}>{text}</div>;
 };
 
 /** Photographs laid on the desk as physical prints. panels: [{src, at, x, y, w, rot, caption, name}] in % of frame. */

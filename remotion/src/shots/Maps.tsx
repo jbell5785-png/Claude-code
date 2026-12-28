@@ -2,12 +2,13 @@ import React, {useMemo} from 'react';
 import {geoGraticule10, geoInterpolate, geoMercator, geoOrthographic, geoPath} from 'd3-geo';
 import {feature, mesh} from 'topojson-client';
 import {interpolate, staticFile, delayRender, continueRender} from 'remotion';
-import land from 'world-atlas/countries-110m.json';
+import land from 'world-atlas/countries-50m.json';
 import states from 'us-atlas/states-10m.json';
 import {Desk, HEAD, io, MONO, ramp, SANS, useSceneFrame, useTheme} from '../lib';
 
 const L: any = feature(land as any, (land as any).objects.land), B: any = mesh(land as any, (land as any).objects.countries, (a: any, b: any) => a !== b);
 const ST: any = mesh(states as any, (states as any).objects.states, (a: any, b: any) => a !== b);
+const US: any = feature(states as any, (states as any).objects.nation);  // finer coast for close views
 const GR = geoGraticule10();
 
 /** Globe with animated great-circle routes. cam: [{at, lon, lat, scale}], places: [{name, lon, lat, at, dx, dy}], routes: [{from:[lon,lat], to, at, until, color, label}] */
@@ -22,6 +23,7 @@ export const Route: React.FC<any> = ({at, cam, places = [], routes = [], title, 
         <path d={path({type: 'Sphere'} as any)!} fill="#11161d" stroke="#2c3440" strokeWidth={2} />
         <path d={path(GR)!} fill="none" stroke="#6f8096" opacity={0.16} strokeWidth={1.3} />
         <path d={path(L)!} fill="#3a3a38" stroke="#8b8577" strokeWidth={1.2} />
+        {iv('scale') > 2000 ? <path d={path(US)!} fill="#3a3a38" stroke="#8b8577" strokeWidth={1.6} /> : null}
         <path d={path(B)!} fill="none" stroke="#8b8577" opacity={0.35} strokeWidth={1} />
         {iv('scale') > 600 ? <path d={path(ST)!} fill="none" stroke="#8b8577" opacity={0.28} strokeWidth={1} /> : null}
         {routes.map((r: any, i: number) => {
@@ -37,7 +39,7 @@ export const Route: React.FC<any> = ({at, cam, places = [], routes = [], title, 
             {q.sub ? <text x={x + (q.dx ?? 26)} y={y + (q.dy ?? 14) + 38} textAnchor={(q.dx ?? 26) < 0 ? 'end' : 'start'} fill={t.paper} fontFamily={SANS} fontSize={30} style={{paintOrder: 'stroke', stroke: '#0B0C0F', strokeWidth: 7}}>{q.sub}</text> : null}</g>;})}
       </svg>
       {title ? <div style={{position: 'absolute', left: 96, top: 84, fontFamily: HEAD, fontSize: 80, opacity: ramp(f, at, 12)}}>{title}</div> : null}
-      {note ? <div style={{position: 'absolute', left: 96, bottom: 44, fontFamily: SANS, fontSize: 25, opacity: 0.8 * ramp(f, at + 10, 12)}}>{note}</div> : null}
+      {note ? <div style={{position: 'absolute', left: 84, bottom: 40, padding: '4px 12px', borderRadius: 4, background: 'rgba(10,11,14,.6)', fontFamily: SANS, fontSize: 25, opacity: 0.8 * ramp(f, at + 10, 12)}}>{note}</div> : null}
     </Desk>
   );
 };
@@ -69,7 +71,7 @@ export const City: React.FC<any> = ({at, geo, center, scale, zoomTo = 1.06, len,
           <text x={x + (q.dx ?? 22)} y={y + (q.dy ?? 12)} textAnchor={(q.dx ?? 22) < 0 ? 'end' : 'start'} fill={t.paper} fontFamily={SANS} fontWeight={600} fontSize={34} style={{paintOrder: 'stroke', stroke: '#0B0C0F', strokeWidth: 8}}>{q.name}</text></g>;})}
       </svg>
       {title ? <div style={{position: 'absolute', left: 96, top: 84, fontFamily: HEAD, fontSize: 80, opacity: ramp(f, at, 12)}}>{title}</div> : null}
-      {note ? <div style={{position: 'absolute', left: 96, bottom: 44, fontFamily: SANS, fontSize: 25, opacity: 0.85 * ramp(f, at + 10, 12)}}>{note}</div> : null}
+      {note ? <div style={{position: 'absolute', left: 84, bottom: 40, padding: '4px 12px', borderRadius: 4, background: 'rgba(10,11,14,.6)', fontFamily: SANS, fontSize: 25, opacity: 0.85 * ramp(f, at + 10, 12)}}>{note}</div> : null}
     </Desk>
   );
 };

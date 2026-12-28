@@ -1,0 +1,44 @@
+# Status
+
+Last updated 28 December 2026. "Tested" means it was run and its output looked at, not that the code exists.
+
+## Implemented and tested
+| Part | How it was tested |
+|---|---|
+| Narration (Kokoro, local) | 66 segments recorded for the first film. Each is transcribed back and compared with the script |
+| Word timings and cue phrases | Checked against the audio in the pipeline test |
+| Moving photographs, archive film excerpts, depth parallax | First film and pipeline test |
+| Motion graphics: clause, telegram, ledger, bars, line, scale, chain, route map, city map, prints, titles, overlays | Each viewed in real frames |
+| Score, sound effects, ducking, loudness | Measured by QA. Not yet judged by a human ear |
+| Assembly, captions, chapters, description, credits, tags | Pipeline test and first film |
+| Thumbnails | Three options rendered and viewed |
+| Vertical Shorts | Run on the pipeline test and viewed |
+| Automated QA | Has caught real faults. See `docs/DECISIONS.md` |
+| Caching and resuming | Runs stopped part-way and resumed from the unchanged work |
+| Unit tests | 8, all passing |
+
+## Implemented, partly tested
+| Part | What is missing |
+|---|---|
+| Retention analysis | Only run on made-up figures. Needs a real YouTube Studio export |
+| `setup.sh` | Written from the steps used here, never run on a clean machine |
+| Multi-channel | The code takes any channel file. Only one channel exists |
+| `find-topic`, `make-film` and other skills | Describe the process that made the first film. Not yet used from a fresh session |
+
+## Implemented, not tested
+| Part | Why |
+|---|---|
+| `publish` | No YouTube credentials. Off by default, needs a human-written approval file, uploads as private only |
+| ElevenLabs voice | Paid. Refuses to run without `--allow-spend` |
+
+## Planned
+See `docs/ROADMAP.md`.
+
+## Blocked, waiting for a person
+| Item | What is needed |
+|---|---|
+| Publishing | A YouTube channel, a Google Cloud project with OAuth credentials, and your approval of the film |
+| vidIQ research | The connector is installed but its sign-in was never finished |
+| Better free voice (Phonon) | The session's safety check refused the install. Needs your approval |
+| Listening check | Nobody has heard the narration. Automated checks cannot judge delivery |
+| Channel name | "Loss Adjusted" needs a trademark and handle search |

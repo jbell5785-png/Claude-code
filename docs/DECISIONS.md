@@ -24,6 +24,9 @@
 | The speech-over-music check counted sub-bass rumble as competition | Measure 250 to 5000 Hz. It then still failed, correctly, so ducking was made deeper |
 | The street map showed the bay as land | Draw planar rings. d3 reads clockwise rings as "everything except this" |
 | Vertical teasers failed: ffmpeg rejects `d=.4` | Write `d=0.4`. Found by the first real test of that command |
+| Both halves of stereo cards showed on screen | The recorded crop was not being applied to photographs. It now applies to every shot by default. Found by looking at frames, not by a check |
+| A genuine quotation was used to mean something its author did not | The independent fact-checker caught it. Checkers now read the passage around a quotation, not only the quotation |
+| Archive pictures were cleared but wrongly dated for the scene (a 1908 picture for a 1907 bank run) | Each asset record carries a caution, and the shot's on-screen credit gives the true date |
 | Wikimedia refuses rapid downloads | Fetch slowly, prefer the Library of Congress and the Internet Archive |
 
 ## Not done, deliberately

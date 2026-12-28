@@ -100,6 +100,8 @@ def build(prod: Production):
                         errors.append(f"asset file missing: {src}"); continue
                     cfg = {k: v for k, v in s.items() if k in ("from", "to", "crop", "look", "gamma", "depth", "sway", "ease", "levels", "in",
                                                                "speed", "zoom", "x", "y", "sharpen", "denoise", "deflicker")}
+                    if man[y["asset"]].get("crop"):  # the clean picture area recorded with the asset, unless the shot sets its own
+                        cfg.setdefault("crop", man[y["asset"]]["crop"])
                     cfg["kind"] = s["type"]
                     h = digest(man[y["asset"]].get("sha256") or file_sha(src), cfg, s["len"], fps, prod.size, "p3")
                     s["src"] = f"{prod.slug}/plates/{h}.mp4"

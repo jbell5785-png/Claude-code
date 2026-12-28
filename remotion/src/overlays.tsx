@@ -4,25 +4,30 @@ import {fmt, HEAD, inOut, io, MONO, out, ramp, Rise, SANS, SERIF, useSceneFrame,
 type O = {at: number; until?: number; [k: string]: any};
 const shadow = '0 2px 24px rgba(0,0,0,.75), 0 1px 3px rgba(0,0,0,.8)';
 
+/** Soft darkening behind text, so labels stay readable over bright photographs. */
+const Shade: React.FC<{p: number; from: 'top' | 'left' | 'right' | 'bottom'}> = ({p, from}) => {
+  const a = {top: 160, left: 30, right: -30, bottom: 0}[from];
+  return <div style={{position: 'absolute', inset: 0, opacity: p, background: from === 'top' ? `linear-gradient(${a}deg, rgba(8,9,12,.78) 0%, rgba(8,9,12,.4) 17%, transparent 34%)` : `linear-gradient(${a}deg, rgba(8,9,12,.86) 0%, rgba(8,9,12,.52) 24%, transparent 48%)`}} />;
+};
 /** Date/place slug, top left. */
 const Slug: React.FC<O> = ({at, until, place, time}) => {
   const f = useSceneFrame(), t = useTheme(), p = inOut(f, at, until, 14);
-  return (
+  return (<><Shade p={p} from="top" />
     <div style={{position: 'absolute', left: 96, top: 84, opacity: p, textShadow: shadow}}>
       <div style={{height: 5, width: 64 * ramp(f, at, 20), background: t.accent, marginBottom: 16}} />
       <div style={{fontFamily: HEAD, fontSize: 66, lineHeight: 1, letterSpacing: 1.5, textTransform: 'uppercase'}}>{place}</div>
-      {time ? <div style={{fontFamily: MONO, fontSize: 28, marginTop: 10}}>{time}</div> : null}
-    </div>
+      {time ? <div style={{fontFamily: MONO, fontSize: 30, marginTop: 10}}>{time}</div> : null}
+    </div></>
   );
 };
 const LowerThird: React.FC<O> = ({at, until, name, role, side = 'left'}) => {
   const f = useSceneFrame(), t = useTheme(), p = inOut(f, at, until, 12), w = ramp(f, at, 18);
-  return (
+  return (<><Shade p={p} from={side === 'right' ? 'right' : 'left'} />
     <div style={{position: 'absolute', [side]: 96, bottom: 120, opacity: p, textAlign: side as any, textShadow: shadow}}>
       <div style={{fontFamily: SERIF, fontWeight: 700, fontSize: 60, lineHeight: 1.05, transform: `translateY(${(1 - w) * 20}px)`}}>{name}</div>
       <div style={{height: 4, width: `${w * 100}%`, background: t.accent, margin: '12px 0'}} />
-      <div style={{fontFamily: SANS, fontSize: 32, color: t.paper}}>{role}</div>
-    </div>
+      <div style={{fontFamily: SANS, fontSize: 34, color: t.paper}}>{role}</div>
+    </div></>
   );
 };
 /** Big figure over picture. value counts up from `from`. */
@@ -30,19 +35,19 @@ const Figure: React.FC<O> = ({at, until, value, from = 0, prefix = '', suffix = 
   const f = useSceneFrame(), t = useTheme(), p = inOut(f, at, until, 8);
   const v = from + (value - from) * ramp(f, at, dur, out);
   const place: any = pos === 'center' ? {left: 0, right: 0, textAlign: 'center', top: '34%'} : pos === 'right' ? {right: 96, bottom: 116, textAlign: 'right'} : {left: 96, bottom: 116};
-  return (
+  return (<>{pos === 'center' ? null : <Shade p={p} from={pos === 'right' ? 'right' : 'left'} />}
     <div style={{position: 'absolute', ...place, opacity: p, textShadow: shadow}}>
       <div style={{fontFamily: HEAD, fontSize: 230, lineHeight: 0.92, color: color ? (t as any)[color] : t.paper, fontVariantNumeric: 'tabular-nums'}}>{prefix}{fmt(v, decimals)}{suffix}</div>
       {label ? <div style={{fontFamily: SANS, fontWeight: 600, fontSize: 36, marginTop: 10}}>{label}</div> : null}
-    </div>
+    </div></>
   );
 };
 /** Short phrase set large. */
 const Phrase: React.FC<O> = ({at, until, text, size = 120, pos = 'left', hot = [], step = 2, serif}) => {
   const f = useSceneFrame(), p = inOut(f, at, until, 4);
   const place: any = pos === 'center' ? {left: 120, right: 120, textAlign: 'center', top: '50%', transform: 'translateY(-50%)'} : pos === 'top' ? {left: 96, top: 96, right: 96} : {left: 96, right: 96, bottom: 110};
-  return <div style={{position: 'absolute', ...place, opacity: p}}><Rise at={at} text={text} hot={hot} step={step}
-    style={{fontFamily: serif ? SERIF : HEAD, fontSize: size, lineHeight: serif ? 1.12 : 1, textTransform: serif ? 'none' : 'uppercase', letterSpacing: serif ? 0 : 1, textShadow: shadow}} /></div>;
+  return <>{pos === 'center' ? null : <Shade p={p} from={pos === 'top' ? 'top' : 'left'} />}<div style={{position: 'absolute', ...place, opacity: p}}><Rise at={at} text={text} hot={hot} step={step}
+    style={{fontFamily: serif ? SERIF : HEAD, fontSize: size, lineHeight: serif ? 1.12 : 1, textTransform: serif ? 'none' : 'uppercase', letterSpacing: serif ? 0 : 1, textShadow: shadow}} /></div></>;
 };
 /** Rubber stamp. */
 const Stamp: React.FC<O> = ({at, until, text, x = 50, y = 50, rot = -8, size = 130, color = 'accent'}) => {
@@ -67,7 +72,7 @@ const Quote: React.FC<O> = ({at, until, text, by, dim = 0.62, size = 64, step = 
 /** Archive credit; small, always legible. */
 const Credit: React.FC<O> = ({at, until, text}) => {
   const f = useSceneFrame();
-  return <div style={{position: 'absolute', right: 48, bottom: 34, fontFamily: SANS, fontSize: 22, opacity: 0.8 * inOut(f, at, until, 8), textShadow: shadow}}>{text}</div>;
+  return <div style={{position: 'absolute', right: 44, bottom: 30, fontFamily: SANS, fontSize: 23, padding: '4px 12px', borderRadius: 4, background: 'rgba(10,11,14,.55)', opacity: 0.92 * inOut(f, at, until, 8)}}>{text}</div>;
 };
 /** Point at something in a picture. */
 const Callout: React.FC<O> = ({at, until, x, y, dx = 180, dy = -140, text, r = 34}) => {
