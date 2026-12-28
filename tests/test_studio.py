@@ -109,3 +109,11 @@ def test_captions_use_the_pause_before_a_fast_line_and_wrap_evenly():
     long = "So if both ever happened on the same morning, a great deal of money would depend".split()
     cs = captions({"duration": 20, "scenes": [{"start": 0, "words": [[w, i * .3, i * .3 + .2, "c"] for i, w in enumerate(long)]}]})
     assert all(len(l) <= 44 for *_, t in cs for l in t.split("\n"))
+
+
+def test_shorts_drop_wide_screen_labels_without_touching_the_film():
+    from studio.shorts import plain
+    tl = {"fps": 24, "scenes": [{"id": "s1", "overlays": [{"type": "slug"}], "shots": [{"type": "photo", "credit": "LoC"}]}, {"id": "s2", "overlays": [], "shots": []}]}
+    p = plain(tl, {"s1"})
+    assert [x["id"] for x in p["scenes"]] == ["s1"] and p["scenes"][0]["overlays"] == [] and p["scenes"][0]["shots"][0]["credit"] == ""
+    assert tl["scenes"][0]["overlays"] and tl["scenes"][0]["shots"][0]["credit"] == "LoC"

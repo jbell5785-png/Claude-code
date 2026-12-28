@@ -34,6 +34,7 @@
 | Fast lines gave captions too quick to read | Fast clauses stay with the next one, and a cue may appear up to 0.4 s early. The reading-speed limit was not changed |
 | After a stopped render, a corrected film could be assembled from the old scenes, and QA passed it | A code reviewer proved it with a stand-in. Scenes, mix and film now record what they were made from, and QA has a `film_is_current` check |
 | A line changed in the script but not re-recorded was fact-checked in its new form while the film still spoke the old one | The timeline step stops until `voice` is run |
+| Shorts were cropped straight from the finished wide film | Labels, stamps and documents were cut in half. The scene is now rendered again without wide-screen labels, and graphics are shown at full width |
 | Wikimedia refuses rapid downloads | Fetch slowly, prefer the Library of Congress and the Internet Archive |
 
 ## Not done, deliberately

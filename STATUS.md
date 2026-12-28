@@ -15,7 +15,7 @@ Last updated 28 December 2026. "Tested" means it was run and its output looked a
 | Vertical Shorts | Run on the pipeline test and viewed |
 | Automated QA | Has caught real faults. See `docs/DECISIONS.md` |
 | Caching and resuming | Runs stopped part-way and resumed from the unchanged work |
-| Unit tests | 13, all passing |
+| Unit tests | 14, all passing |
 | `setup.sh` | Fresh copy of the repository on the same Ubuntu machine, without `uv`: installed in 3 minutes, then the pipeline test passed 18 of 18 checks |
 | Small copies (`share`) | Pipeline test |
 | Upload package matches the film | QA check, added after a stale description nearly shipped |

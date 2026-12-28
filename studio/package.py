@@ -67,7 +67,8 @@ def dossier(prod, tl):
     ev = ["# Evidence", "", f"{len(set(used))} claims are cited by the script. Verdicts are those recorded by separate fact-checking agents in `research/factcheck.yaml`. Unless someone has signed them off, no person has confirmed them.", ""]
     for i in sorted(set(used), key=lambda x: (x[0], int("".join(ch for ch in x if ch.isdigit()) or 0))):
         c = fc.get(i, {})
-        ev += [f"## {i}: {c.get('status', 'no record').replace('_', ' ')}", "", str(c.get("claim", "")).strip(), ""]
+        said = [f"- ({k}) {v['text'].strip()}" for k, v in segs.items() if i in (v.get("claims") or [])]
+        ev += [f"## {i}: {c.get('status', 'no record').replace('_', ' ')}", "", "In the film now:", *said, "", f"Checked as (may quote earlier wording): {str(c.get('claim', '')).strip()}", ""]
         if c.get("note"): ev += [f"Note: {str(c['note']).strip()}", ""]
         for q in c.get("sources") or []:
             if isinstance(q, dict): ev += [f"- {q.get('title', '')}. {q.get('url', '')}" + (f"\n  > {' '.join(str(q['quote']).split())}" if q.get("quote") else "")]
