@@ -1,0 +1,78 @@
+"""YouTube package: thumbnail, description with chapters, credits and sources, tags, upload metadata."""
+from __future__ import annotations
+from .config import REMOTION, Production, read_json, read_yaml, run, write_json
+
+
+def stamp(t):
+    t = int(t)
+    return f"{t//3600}:{t//60%60:02}:{t%60:02}" if t >= 3600 else f"{t//60}:{t%60:02}"
+
+
+def used_assets(prod, tl):
+    man, seen = prod.manifest(), []
+    for sc in tl["scenes"]:
+        for s in sc["shots"]:
+            for y in [s] + [p for p in s.get("panels", []) if isinstance(p, dict)]:
+                if y.get("asset") and y["asset"] not in seen:
+                    seen.append(y["asset"])
+    return [man[a] for a in seen]
+
+
+def thumbnail(prod):
+    import cv2
+    from .plates import load_still
+    man = prod.manifest()
+    for i, t in enumerate(read_yaml(prod.dir / "thumbnail.yaml")["variants"], 1):
+        t = dict(t)
+        if t.get("asset"):
+            a = man[t.pop("asset")]
+            img = load_still(prod.dir / a["path"], t.pop("crop", a.get("crop")))
+            k = 1920 / img.shape[1]
+            p = REMOTION / "public" / prod.slug / "stills" / f"thumb{i}.jpg"; p.parent.mkdir(parents=True, exist_ok=True)
+            cv2.imwrite(str(p), cv2.resize(img, None, fx=k, fy=k, interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC), [cv2.IMWRITE_JPEG_QUALITY, 94])
+            t["image"] = f"{prod.slug}/stills/thumb{i}.jpg"
+        t["theme"] = prod.channel.get("theme", {})
+        pj = prod.build / f"thumb{i}.json"; write_json(pj, t)
+        png = prod.out / f"thumbnail_{t.get('name', i)}.png"
+        run(["node", REMOTION / "render.mjs", "thumb", pj, png], cwd=REMOTION)
+        jpg = png.with_suffix(".jpg")
+        run(["ffmpeg", "-y", "-v", "error", "-i", png, "-q:v", "2", jpg]); png.unlink()
+        assert jpg.stat().st_size < 2_000_000, "YouTube limit for thumbnails is 2 MB"
+        print("thumbnail:", jpg)
+
+
+def build(prod: Production, tl):
+    meta = read_yaml(prod.dir / "metadata.yaml")
+    ch = [(sc["start"], sc["chapter"]) for sc in tl["scenes"] if sc.get("chapter")]
+    if ch and ch[0][0] != 0:
+        ch[0] = (0, ch[0][1])
+    errors = []
+    if tl["duration"] < 90:
+        ch = []  # Shorts and tests: YouTube ignores chapters here
+    elif len(ch) < 3 or any(b[0] - a[0] < 10 for a, b in zip(ch, ch[1:])):
+        errors.append("YouTube chapters need at least 3 entries of 10 s or more")
+    credits = {}
+    for a in used_assets(prod, tl):
+        credits.setdefault(a["credit"], []).append(a)
+    lines = [meta["description"].strip(), "", "CHAPTERS"] + [f"{stamp(t)} {n}" for t, n in ch]
+    lines += ["", "SOURCES"] + [f"- {s}" for s in meta["sources"]]
+    lines += ["", "PICTURES", f"Archive film and photographs: {'; '.join(credits)}. All are public domain or carry no known restrictions. Full item list: see the production's asset record.",
+              "", "HOW THIS WAS MADE", meta["disclosure"].strip()]
+    desc = "\n".join(lines)
+    if len(desc) > 5000: errors.append(f"description is {len(desc)} characters (limit 5000)")
+    if "<" in desc or ">" in desc: errors.append("description contains angle brackets, which YouTube rejects")
+    if len(meta["title"]) > 100: errors.append("title over 100 characters")
+    tags = meta["tags"]
+    if sum(len(t) + 2 * (" " in t) + 1 for t in tags) > 500: errors.append("tags over 500 characters")
+    if errors:
+        raise SystemExit("Packaging errors:\n  " + "\n  ".join(errors))
+    (prod.out / "description.txt").write_text(desc, encoding="utf-8")
+    write_json(prod.out / "youtube_metadata.json", {
+        "snippet": {"title": meta["title"], "description": desc, "tags": tags, "categoryId": str(meta.get("category", 27)), "defaultLanguage": "en", "defaultAudioLanguage": "en"},
+        "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": bool(meta.get("contains_synthetic_media", True)), "embeddable": True, "license": "youtube"},
+        "paidProductPlacementDetails": {"hasPaidProductPlacement": bool(meta.get("paid_placement", False))},
+        "alternate_titles": meta.get("alternate_titles", [])})
+    md = ["# Asset record", "", "| Asset | Title | Date | Source | Licence | Rights note |", "|---|---|---|---|---|---|"]
+    md += [f"| {a['id']} | {a.get('title','')} | {a.get('date','')} | {a['source_url']} | {a['licence']} | {str(a.get('rights_note','')).replace('|','/').replace(chr(10),' ')} |" for a in used_assets(prod, tl)]
+    (prod.out / "asset_record.md").write_text("\n".join(md), encoding="utf-8")
+    print(f"package: description {len(desc)} chars, {len(ch)} chapters, {len(tags)} tags")

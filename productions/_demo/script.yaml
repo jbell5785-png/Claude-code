@@ -1,0 +1,4 @@
+segments:
+- {id: d01, no_claims: true, text: "One city. One bad morning. And a bill that nobody in the city can pay alone."}
+- {id: d02, no_claims: true, text: "So the local insurer passes part of it to a bigger one. The bigger one passes part of it on again. And the loss crosses an ocean."}
+- {id: d03, no_claims: true, text: "That is what insurance really is. Not a promise that nothing will break. A plan for who gets the bill."}

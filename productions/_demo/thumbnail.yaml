@@ -1,0 +1,2 @@
+variants:
+- {name: a, asset: skyline, text: [{t: "Who pays?", x: 60, y: 420, size: 240}]}

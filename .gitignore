@@ -1,0 +1,23 @@
+# The GitHub repo is PUBLIC. Unreleased content and commercial strategy must never be pushed.
+/productions/*
+!/productions/README.md
+!/productions/_demo/
+/productions/_demo/build/
+/productions/_demo/output/
+/docs/research/
+/docs/business/
+/private/
+# Machine-local
+.venv/
+node_modules/
+/models/
+/cache/
+__pycache__/
+*.pyc
+.env
+.env.*
+/remotion/public/
+/remotion/out/
+.DS_Store
+.pytest_cache/
+/productions/_demo/audio/

@@ -1,0 +1,28 @@
+scenes:
+- id: a
+  chapter: The bill
+  segs: [d01]
+  music: {mood: tension}
+  shots:
+  - {type: parallax, asset: skyline, from: {x: .4, y: .55, w: .8}, to: {x: .55, y: .6, w: .55}}
+  overlays:
+  - {type: phrase, at: "a bill", text: "Who pays?", hot: [pays]}
+  sfx: [{id: rumble, at: start, dur: 5}, {id: boom, at: "a bill"}]
+- id: b
+  chapter: The chain
+  segs: [d02]
+  shots:
+  - type: chain
+    title: How a loss travels
+    links:
+    - {label: City, sub: the loss, at: start}
+    - {label: Insurer, sub: keeps a share, at: "local insurer"}
+    - {label: Reinsurer, sub: keeps a share, at: "bigger one"}
+    - {label: The world, sub: shares the rest, at: "crosses an ocean"}
+- id: c
+  chapter: The plan
+  segs: [d03]
+  min: 11
+  music: {mood: resolve}
+  shots:
+  - {type: title, title: "Who gets\nthe bill", sub: A pipeline test, channel: Demo}

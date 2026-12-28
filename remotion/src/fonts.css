@@ -1,0 +1,8 @@
+@font-face{font-family:Gothic;src:url('@fontsource/league-gothic/files/league-gothic-latin-400-normal.woff2')}
+@font-face{font-family:Standard;src:url('@fontsource/old-standard-tt/files/old-standard-tt-latin-400-normal.woff2')}
+@font-face{font-family:Standard;font-weight:700;src:url('@fontsource/old-standard-tt/files/old-standard-tt-latin-700-normal.woff2')}
+@font-face{font-family:Standard;font-style:italic;src:url('@fontsource/old-standard-tt/files/old-standard-tt-latin-400-italic.woff2')}
+@font-face{font-family:Plex;src:url('@fontsource/ibm-plex-sans-condensed/files/ibm-plex-sans-condensed-latin-400-normal.woff2')}
+@font-face{font-family:Plex;font-weight:600;src:url('@fontsource/ibm-plex-sans-condensed/files/ibm-plex-sans-condensed-latin-600-normal.woff2')}
+@font-face{font-family:PlexMono;src:url('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2')}
+@font-face{font-family:PlexMono;font-weight:600;src:url('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2')}

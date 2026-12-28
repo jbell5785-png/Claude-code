@@ -1,0 +1,9 @@
+assets:
+- id: skyline
+  path: assets/stills/skyline.jpg
+  title: Procedurally drawn skyline (test fixture)
+  source_url: own-work
+  licence: own-work
+  rights_note: Drawn by code for this repository.
+  credit: Test artwork
+  sha256: 3f3a5bda058c77bde0911196d3554ee323076756c26b20cd17b5e765a481bf7b

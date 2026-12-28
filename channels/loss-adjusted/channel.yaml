@@ -1,0 +1,20 @@
+# Channel identity. Everything channel-specific lives here; code never mentions a channel by name.
+name: Loss Adjusted            # working title: not trademark- or handle-checked
+premise: What broke, why, who paid, and what changed. Disasters followed through the money.
+fps: 24
+size: [1920, 1080]
+voice:
+  provider: kokoro             # free and local. Set to elevenlabs with a voice id to upgrade (costs money).
+  id: af_heart                 # the only voice its author grades A
+  speed: 0.95
+  lang: en-us
+theme: {ink: "#0B0C0F", paper: "#EFE6D6", accent: "#E0452F", gold: "#D0A24C", dim: "#8F897D", panel: "#15171C"}
+style:
+  spelling: British
+  words_per_minute: 150
+  rules:
+    - Open on a person or an object in a specific minute, never on a definition.
+    - One causal chain per film. Every chapter ends by handing over to the next link.
+    - State disputed causation as disputed, in the narration, not only in the description.
+    - No AI-generated imagery presented as archive. Graphics must read as graphics.
+publishing: {enabled: false, privacy: private}

@@ -1,0 +1,59 @@
+"""Fast unit tests (no models, no rendering). Run: .venv/bin/python -m pytest -q"""
+import numpy as np, pytest
+from studio import music, qa, sfx
+from studio.align import _fill, _match
+from studio.assemble import captions, ts
+from studio.timeline import CueError, make_resolver
+
+W = [[w, i * .5, i * .5 + .4, "n1"] for i, w in enumerate("Gold left London. Then more gold crossed the ocean.".split())]
+
+
+def test_cues():
+    c = make_resolver(W, {"n1": 0.0}, 10.0)
+    assert c("gold") == 0 and c("gold ~2") == 2.5 and c("left london +0.25") == .75 and c("#n1 +1") == 1 and c("end -1") == 9 and c(3) == 3
+
+
+def test_unspoken_cue_is_an_error():
+    with pytest.raises(CueError):
+        make_resolver(W, {}, 10)("silver")
+
+
+def test_alignment_survives_numerals():
+    heard = [("In", 0, .2), ("1906,", .3, 1.2), ("gold", 1.3, 1.6)]
+    t, _ = _match("In nineteen oh six gold".split(), heard)
+    t = _fill(t, 2.0)
+    assert all(a[1] <= b[0] + 1e-6 for a, b in zip(t, t[1:])) and t[-1] == [1.3, 1.6]
+
+
+def test_captions_complete_and_ordered():
+    tl = {"duration": 10, "scenes": [{"start": 0, "words": W}]}
+    cs = captions(tl)
+    assert " ".join(t.replace("\n", " ") for *_, t in cs) == " ".join(w[0] for w in W)
+    assert all(a[1] <= b[0] for a, b in zip(cs, cs[1:]))
+    assert ts(3661.5) == "01:01:01,500"
+
+
+def test_numbers_compare_equal_spoken_or_written():
+    assert qa.spoken("In 1907, $235 million") == qa.spoken("in nineteen oh seven two hundred and thirty-five million dollars".replace("oh ", ""))
+    assert qa.wer("a b c".split(), "a x c".split()) == pytest.approx(1 / 3)
+
+
+def test_music_fits_cue_length_and_is_deterministic():
+    for m in music.MOODS:
+        ev = music.compose(m, 30, 1)
+        assert ev == music.compose(m, 30, 1)
+        assert max(e[1] for e in ev) < 30 and all(0 < e[3] < 128 and 0 < e[4] < 128 for e in ev)
+
+
+def test_sfx_are_finite():
+    for k in sfx.LIB:
+        x = sfx.get(k)
+        assert np.isfinite(x).all() and 0.5 < np.abs(x).max() <= 1.0
+
+
+def test_publishing_is_off_by_default():
+    from studio.config import Production
+    from studio.publish import blockers
+    p = Production.load("_demo")
+    b = blockers(p, p.out / "nope.mp4")
+    assert any("disabled" in x for x in b) and any("approval" in x for x in b)
