@@ -65,3 +65,16 @@ def build(prod: Production, tl, draft=False):
     tmp.replace(final)
     print(f"assembled {final} ({final.stat().st_size/1e6:.0f} MB), {len(cs)} caption cues")
     return final
+
+
+def share(prod: Production, mb=95, height=720):
+    """A small copy for phones and messages. Archive grain is costly, so it is softened here; the master is untouched."""
+    src = prod.out / f"{prod.slug}.mp4"; out = prod.out / f"{prod.slug}.small.mp4"
+    dur = float(run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", src]).stdout)
+    kbps = int(mb * 8000 / dur - 128); log = prod.build / "share"
+    if kbps < 250:
+        raise SystemExit(f"{mb} MB is too small for {dur/60:.0f} minutes")
+    vf = ["-vf", f"scale=-2:{height}:flags=area,hqdn3d=3:2:6:6", "-c:v", "libx264", "-preset", "medium", "-b:v", f"{kbps}k", "-maxrate", f"{kbps*2}k", "-bufsize", f"{kbps*4}k", "-pix_fmt", "yuv420p", "-passlogfile", log]
+    run(["ffmpeg", "-y", "-v", "error", "-i", src, *vf, "-pass", "1", "-an", "-f", "null", "/dev/null"])
+    run(["ffmpeg", "-y", "-v", "error", "-i", src, *vf, "-pass", "2", "-map", "0:v", "-map", "0:a", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", out])
+    print(f"small copy: {out} ({out.stat().st_size/1e6:.0f} MB, {kbps} kbps video)")

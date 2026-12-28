@@ -24,6 +24,7 @@ By hand, or to resume after an interruption:
 ./studio.sh all <slug> --from render  # resume from a step. Unchanged work is reused
 ./studio.sh stills <slug> --only s03@4.2   # look at one moment without rendering
 ./studio.sh shorts <slug>             # vertical teasers
+./studio.sh share <slug>              # small copy for phones and messages
 ./studio.sh retention <slug> curve.csv     # YouTube Studio export to notes on each scene
 ./studio.sh status <slug>
 ```

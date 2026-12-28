@@ -17,6 +17,7 @@ Turns a researched idea into a finished, checked YouTube film. One codebase, man
 ./studio.sh all <slug> [--from STEP]    # voice > plates > render > mix > assemble > package > qa
 ./studio.sh all <slug> --draft          # half size, for a quick look
 ./studio.sh stills <slug> --only s03@4.2,s05@1   # frames at scene@second: use before every full render
+./studio.sh share <slug> --mb 95         # small copy for phones; the master is about 2 GB
 ./studio.sh shorts|status|retention ...
 .venv/bin/python -m pytest -q           # unit tests, seconds
 ./studio.sh all _demo --draft           # full pipeline test, about 1 minute
