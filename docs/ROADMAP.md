@@ -9,6 +9,7 @@ Ordered by value. Do not start a stage before the one above it has produced evid
 4. Show the title and thumbnail to ten people outside the project.
 
 ## 2. Films two and three
+- Film two is researched and drafted (kept outside this repository). Before producing it: buy the one book its payment figures probably rest on, then run the fact-check gate.
 - Different subject, different structure, different opening device. Sameness is the main policy risk and the main audience risk.
 - Log human hours for each film. That number, not computing, decides whether this is a business.
 

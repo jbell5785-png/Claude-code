@@ -53,7 +53,7 @@ def dossier(prod, tl):
     """script.md (what is said, when, over which pictures) and evidence.md (what each claim rests on), for a human reader."""
     fc = {c["id"]: c for c in (read_yaml(prod.dir / "research" / "factcheck.yaml") or {}).get("claims", [])} if (prod.dir / "research" / "factcheck.yaml").exists() else {}
     segs = {s["id"]: s for s in read_yaml(prod.dir / "script.yaml")["segments"]}
-    md = [f"# {read_yaml(prod.dir / 'script.yaml')['title']}", "", "Full narration with timings. Codes in brackets refer to `evidence.md`.", ""]
+    md = [f"# {read_yaml(prod.dir / 'script.yaml').get('title') or prod.slug}", "", "Full narration with timings. Codes in brackets refer to `evidence.md`.", ""]
     for sc in tl["scenes"]:
         if sc.get("chapter"): md += [f"## {stamp(sc['start'])} {sc['chapter']}", ""]
         for i in sc["segs"]:

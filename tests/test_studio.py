@@ -90,3 +90,11 @@ def test_package_fingerprint_changes_with_metadata(tmp_path):
     prod, tl = SimpleNamespace(dir=tmp_path, manifest=lambda: {}), {"scenes": [{"start": 0, "chapter": "x", "shots": []}]}
     a = fingerprint(prod, tl); (tmp_path / "metadata.yaml").write_text("title: B")
     assert a != fingerprint(prod, tl)
+
+
+def test_dossier_without_a_script_title(tmp_path):
+    from types import SimpleNamespace
+    from studio.package import dossier
+    (tmp_path / "script.yaml").write_text("segments: [{id: a, text: Hello., no_claims: true}]")
+    dossier(SimpleNamespace(dir=tmp_path, out=tmp_path, slug="untitled"), {"scenes": [{"start": 0, "segs": ["a"], "shots": []}]})
+    assert "Hello." in (tmp_path / "script.md").read_text()

@@ -6,7 +6,7 @@ It makes finished 1080p films with narration, an original score, archive film an
 
 ## Start
 ```bash
-./setup.sh                        # once per machine. Safe to repeat. Needs about 3 GB
+./setup.sh                        # once per machine. Safe to repeat. Needs about 3 GB. Ubuntu, Debian or Windows with WSL
 ./studio.sh all _demo --draft     # 1 minute. Proves the whole pipeline works
 ```
 No account or API key is needed.
