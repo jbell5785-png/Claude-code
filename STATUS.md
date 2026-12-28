@@ -17,6 +17,7 @@ Last updated 28 December 2026. "Tested" means it was run and its output looked a
 | Caching and resuming | Runs stopped part-way and resumed from the unchanged work |
 | Unit tests | 14, all passing |
 | `setup.sh` | Fresh copy of the repository on the same Ubuntu machine, without `uv`: installed in 3 minutes, then the pipeline test passed 18 of 18 checks |
+| Restoring archive films (`fetch`) | Downloaded one film, identical to the original, and refused one with a wrong checksum. Stills that were converted from TIFF must be restored from a backup |
 | Small copies (`share`) | First film: 2 GB down to 96 MB |
 | First film, complete | 13 min 23 s. Final QA: 18 passed, 1 warning (pacing), 0 failed. Three separate review rounds, all by AI. No person has watched it |
 | Upload package matches the film | QA check, added after a stale description nearly shipped |
