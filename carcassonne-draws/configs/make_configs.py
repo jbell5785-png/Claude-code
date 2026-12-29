@@ -29,7 +29,7 @@ cfg("sens_static_citycontest", n, "as base, values city mergers three times as h
 cfg("sens_static_leader", n, "as base, only the strongest opponent counts", *S, "all.leadMix=1")
 # end-game attitude
 for name, v in (("split", -1), ("aswin", 1), ("worthless", 0)):
-    cfg(f"sens_endgame_tie_{name}", 50000, f"competitive with shallow lookahead; last 6 tiles played for win probability; shared win worth: {name}", X, "all.topK=6", "all.samples=0", "all.winEnd=6", "all.winSamples=16", f"all.tieValue={v}")
+    cfg(f"sens_endgame_tie_{name}", 50000, f"competitive without lookahead until 6 or fewer tiles remain undrawn, then plays for win probability; shared win worth: {name}", X, "all.topK=6", "all.samples=0", "all.winEnd=6", "all.winSamples=16", f"all.tieValue={v}")
 # unequal tables
 cfg("sens_mixed_strong1", n, "one competitive (no lookahead) against two competent", C, "p0.model=competitive", "p0.topK=0")
 cfg("sens_mixed_weak1", n, "two competent players and one beginner (error 8)", C, "p2.noise=8")
@@ -46,3 +46,8 @@ cfg("two_random", n, "TWO players, random", R)
 cfg("two_competent", n, "TWO players, competent", C)
 cfg("two_static", n, "TWO players, competitive without lookahead", *S)
 cfg("two_competitive", 20000, "TWO players, competitive", X)
+# evaluation weights: different but plausible habits of a competent player
+cfg("sens_weights_untuned", n, "competent with the weights the tuning started from", C, "all.focus=0.5", "all.focusMon=0.35", "all.mval=8", "all.mret=0.8", "all.farmGrow=4", "all.farmRisk=0.4")
+cfg("sens_weights_spender", n, "competent, spends meeples freely (supply worth half as much)", C, "all.mval=7")
+cfg("sens_weights_hoarder", n, "competent, hoards meeples (supply worth twice as much)", C, "all.mval=28")
+cfg("sens_weights_optimist", n, "competent, overrates the chance of finishing features", C, "all.focus=0.45", "all.focusMon=0.8")

@@ -1,0 +1,5 @@
+0 best=49.35 centre=33.48 focus=0.116 focusMon=0.317 mval=14.133 mret=0.267 farmW=1.041 farmGrow=3.189 farmRisk=0.602 lambda=0.650 leadMix=0.555 joinC=0.421 joinF=0.248
+1 best=46.85 centre=32.86 focus=0.102 focusMon=0.297 mval=14.232 mret=0.252 farmW=1.047 farmGrow=2.412 farmRisk=0.654 lambda=0.736 leadMix=0.551 joinC=0.362 joinF=0.320
+2 best=42.60 centre=33.55 focus=0.080 focusMon=0.264 mval=15.672 mret=0.192 farmW=1.068 farmGrow=1.772 farmRisk=0.608 lambda=0.685 leadMix=0.517 joinC=0.438 joinF=0.340
+3 best=41.30 centre=36.53 focus=0.070 focusMon=0.207 mval=16.175 mret=0.220 farmW=1.073 farmGrow=1.614 farmRisk=0.541 lambda=0.647 leadMix=0.537 joinC=0.390 joinF=0.422
+4 best=36.44 centre=31.62 focus=0.064 focusMon=0.137 mval=15.755 mret=0.196 farmW=1.082 farmGrow=1.857 farmRisk=0.577 lambda=0.620 leadMix=0.554 joinC=0.392 joinF=0.427

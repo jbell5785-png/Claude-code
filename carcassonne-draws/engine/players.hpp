@@ -54,7 +54,10 @@ struct Mover {
     int seen[MAXSEG], seenV[MAXSEG], dirty[MAXSEG], bseen[MAXSEG]; float pc[MAXSEG], val[MAXSEG], bpc[MAXSEG], bval[MAXSEG];
     struct Pair { int16_t x, y; bool field; float q; }; Pair pairs[2000]; int npairs = 0;
 
-    explicit Mover(State& s) : st(s) { for (auto* a : {seen, seenV, dirty, bseen}) memset(a, 0, sizeof seen); }
+    explicit Mover(State& s) : st(s) { newGame(); }
+    // Clears all caches, so that a game never depends on games played before it
+    // (and the counters, which advance ~100,000 times per game, cannot overflow).
+    void newGame() { for (auto* a : {seen, seenV, dirty, bseen}) memset(a, 0, sizeof seen); stamp = vstamp = base = 0; tracked = cache = pairsReady = false; npairs = 0; }
 
     // Call after a candidate tile has been placed: marks every feature whose
     // completion odds may differ from the position before the placement.

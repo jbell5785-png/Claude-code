@@ -1,8 +1,10 @@
 """Tune evaluation weights by self-play (cross-entropy method).
 
 Each candidate weight set plays one seat (rotating) against two copies of the
-incumbent. Objective: mean score lead over the average opponent. Draw frequency
-is never looked at here, so tuning cannot steer the answer to the question.
+incumbent. Objective, competent: mean score lead over the average opponent.
+Competitive: share of wins (a win shared by k players counts 1/k) plus that lead.
+Draw frequency is not a target, but stronger weights do spread scores a little
+more, so tuning affects the draw rate indirectly (see the sens_weights_* runs).
 usage: tune.py competent|competitive generations games_per_candidate seed [fixed key=value ...]
 """
 import io, subprocess, sys

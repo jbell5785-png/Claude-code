@@ -82,7 +82,7 @@ struct Worker {
         int deck[71], n = 0; mv.left = 71;
         for (int t = 0; t < NT; t++) { mv.cnt[t] = TILES[t].count - (t == START_TYPE); for (int i = 0; i < mv.cnt[t]; i++) deck[n++] = t; }
         for (int i = 70; i > 0; i--) std::swap(deck[i], deck[deckR.below(uint32_t(i + 1))]);
-        st.reset(cfg.rules);
+        st.reset(cfg.rules); mv.newGame();
         State::PlaceRec pr; State::ClaimRec cr; st.place(GC * GW + GC, START_TYPE, 0, pr);
         int disc = 0, seat = 0, idle[NP] = {0}, zero[NP] = {0}, turns[NP] = {0}, put[NP] = {0}, farmers[NP] = {0};
         std::ostringstream o; bool firstMove = true;
