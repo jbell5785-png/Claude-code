@@ -59,3 +59,9 @@ RULE MUTANTS of the reference (games of the sample that expose each)
 main_random: all 500,000 games re-run, 51,652,887 bytes, IDENTICAL
   fingerprint of the stored game list recorded in main_competent.json
 main_competent: all 500,000 games re-run, 55,993,740 bytes, IDENTICAL
+main_competitive: first 12,000 games re-run, 1,329,223 bytes, IDENTICAL
+sens_random_joint: all 200,000 games re-run, 20,569,521 bytes, IDENTICAL
+sens_noise_8: all 200,000 games re-run, 21,022,329 bytes, IDENTICAL
+sens_farm_never: all 200,000 games re-run, 22,032,757 bytes, IDENTICAL
+
+ALL STEPS COMPLETED
