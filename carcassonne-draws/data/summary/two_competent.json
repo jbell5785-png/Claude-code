@@ -7,7 +7,9 @@
   "games=200000",
   "all.model=competent"
  ],
- "seconds": 138,
+ "seconds": 112,
+ "program_sha256": "63e366d6d884c12067df17968c7b2fd5358f2992028c2fbd91be787ec17878f3",
+ "output_sha256": "e9394e80f8439e66cecb4c3ad373c49b77db94c223aa40ac51c2b4f6f5be2d4a",
  "games": 200000,
  "draw": {
   "k": 3723,
