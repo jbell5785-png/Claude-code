@@ -36,6 +36,7 @@ python3 -m pytest -q tests             # statistics and reproducibility tests
 python3 run_experiments.py main        # keeps existing results; add --force to recompute
 python3 run_experiments.py sensitivity
 python3 run_experiments.py twoplayer
+python3 run_experiments.py strength
 python3 analysis/analyse.py            # rebuilds results.json, tables.md and all figures
 ```
 

@@ -1,6 +1,61 @@
-Run on 2026-12-29 22:53 UTC
-/usr/bin/ld: cannot find /usr/lib/llvm-18/lib/clang/18/lib/linux/libclang_rt.asan_static-x86_64.a: No such file or directory
-/usr/bin/ld: cannot find /usr/lib/llvm-18/lib/clang/18/lib/linux/libclang_rt.asan-x86_64.a: No such file or directory
-/usr/bin/ld: cannot find /usr/lib/llvm-18/lib/clang/18/lib/linux/libclang_rt.asan_cxx-x86_64.a: No such file or directory
-clang++: error: linker command failed with exit code 1 (use -v to see invocation)
-make: *** [Makefile:11: build/carc_san] Error 1
+Run on 2026-12-29 22:54 UTC
+dc90fe75508325974caf888c147e5ed90ef7a05d0b8e87c5445d1e99eddbf97c  build/carc
+63e366d6d884c12067df17968c7b2fd5358f2992028c2fbd91be787ec17878f3  build/carc2
+
+== Rules tests
+4281527 checks, 0 failures
+
+== Statistics, seeding and reproducibility tests
+6 passed in 5.17s
+
+== Memory and undefined-behaviour checks (sanitizer build)
+no errors reported
+
+== Independent rules engine, replaying new games move by move
+ok   [R08 p6 / S21 p1] big farm example
+ok   [R08 p2] where a follower may be deployed
+ok   [R08 p3] cloister tile joins occupied farms
+games 2304, draws 163584, checks 1064302, mismatches 0 (in 0 games)
+check               done mismatches
+how often each rule situation occurred      total   in games
+
+== Can the checks detect errors? (corrupted games and wrong rules)
+TRACE CORRUPTIONS (one per game)
+  m_score          detected 200/200  first reported as {'scores': 200}
+  m_supply         detected 200/200  first reported as {'supply': 200}
+  m_claimable_drop detected 200/200  first reported as {'claimable': 200}
+  m_claimable_add  detected 200/200  first reported as {'claimable': 200}
+  m_farm           detected 200/200  first reported as {'farm': 200}
+  m_final          detected 200/200  first reported as {'final': 200}
+  m_nlegal         detected 200/200  first reported as {'n_legal': 200}
+  m_shift          detected 200/200  first reported as {'placement': 188, 'scores': 2, 'n_legal': 7, 'claimable': 3}
+  m_seat           detected 200/200  first reported as {'seat': 200}
+  m_unpl           detected 200/200  first reported as {'unplaceable': 200}
+  m_letter         detected 200/200  first reported as {'inventory': 200}
+  m_drop           detected 200/200  first reported as {'draw_count': 200}
+  m_rotate         detected 198/200  first reported as {'placement': 168, 'claimable': 24, 'n_legal': 6}
+  m_barred         detected 200/200  first reported as {'claim': 200}
+RULE MUTANTS of the reference (games of the sample that expose each)
+  unmodified (0, {})
+  2-tile city = 2                  (146, {'scores': 146})
+  tile counted per segment         (24, {'scores': 22, 'final': 2})
+  ties: nobody scores              (119, {'farm': 73, 'final': 8, 'scores': 38})
+  ties: lowest seat only           (119, {'farm': 73, 'final': 8, 'scores': 38})
+  any meeple shares                (20, {'farm': 19, 'scores': 1})
+  fields count unfinished cities   (200, {'farm': 200})
+  city counted per contact         (167, {'farm': 167})
+  pennants ignored                 (199, {'scores': 119, 'final': 80})
+  tile D: field/city contact inverted  (132, {'farm': 132})
+  tile J: field/city contact inverted  (88, {'farm': 88})
+  tile K: field/city contact inverted  (91, {'farm': 91})
+  tile L: field/city contact inverted  (112, {'farm': 112})
+  tile S: field/city contact inverted  (8, {'farm': 8})
+  tile O: field/city contact inverted  (31, {'farm': 31})
+  tile P: field/city contact inverted  (36, {'farm': 36})
+  tile Q: field/city contact inverted  (2, {'farm': 2})
+
+== Reproducibility of the stored results
+  fingerprint of the stored game list recorded in main_random.json
+main_random: all 500,000 games re-run, 51,652,887 bytes, IDENTICAL
+  fingerprint of the stored game list recorded in main_competent.json
+main_competent: all 500,000 games re-run, 55,993,740 bytes, IDENTICAL

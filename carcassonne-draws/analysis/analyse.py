@@ -62,6 +62,7 @@ def main():
                                  "turns_without_meeple": s["turns_without_meeple"], "win_share": s["player_win_share"], "farm": s["category_mean"]["farm"]}
     ps = sorted((v["vs"]["p"], k) for k, v in res["sensitivity"].items() if v["vs"]); run = 0   # Holm correction over all sensitivity comparisons
     for i, (p, k) in enumerate(ps): run = max(run, min(1, p * (len(ps) - i))); res["sensitivity"][k]["p_holm"] = run
+    res["strength"] = {k: {"note": v["settings"][0][2:], "games": v["games"], "win_share": v["player_win_share"], "mean": v["player_mean"]} for k, v in SUMM.items() if k.startswith("strength_")}
     hum = prop(HUMAN2["ties"], HUMAN2["games"]); res["human"]["two_player_ties"] = hum; res["human"]["models"] = {k: {x: y for x, y in v.items() if x != "margin_hist"} for k, v in SUMM.items() if k.startswith("two_")}
     res["human"]["scaled"] = {}
     for m in ("competent", "competitive"):

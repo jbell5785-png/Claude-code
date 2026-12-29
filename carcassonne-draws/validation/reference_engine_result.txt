@@ -1,84 +1,80 @@
-games 2300, draws 163300, checks 1062308, mismatches 0 (in 0 games)
+games 2304, draws 163584, checks 1064302, mismatches 0 (in 0 games)
 
 check               done mismatches
-claim              73613          0
-claimable         163239          0
-draw_count          2300          0
-farm                2300          0
-final               2300          0
-inventory           2300          0
-n_legal           163239          0
-placement         163239          0
-scores            163239          0
-seat              163239          0
-supply            163239          0
-unplaceable           61          0
+claim              73747          0
+claimable         163551          0
+draw_count          2304          0
+farm                2304          0
+final               2304          0
+inventory           2304          0
+n_legal           163551          0
+placement         163551          0
+scores            163551          0
+seat              163551          0
+supply            163551          0
+unplaceable           33          0
 
 how often each rule situation occurred      total   in games
-  claimable city offered through 2+ segments                            0       0
-  claimable field offered through 2+ segments                         686     527
-  claimable road offered through 2+ segments                           37      37
-  claims: city                                                      25361    2300
-  claims: field                                                     20857    2300
-  claims: monastery                                                  7389    2037
-  claims: road                                                      20006    2300
-  completed city scored by 2+ farmed fields                          4565    1581
-  completed city with nobody in it (before claiming)                 8179    2239
-  empty-handed player gets a meeple back only after placing          3170    1417
-  end: city holding 2+ meeples of one player                           68      67
-  end: city majority shared by 2                                      393     378
-  end: city majority shared by 3                                       17      17
-  end: city with a tile counted once for 2 segments                    59      59
-  end: city with an outvoted player                                    19      19
-  end: city with pennant(s)                                          6961    2267
-  end: road holding 2+ meeples of one player                           27      26
-  end: road majority shared by 2                                      164     162
+  claimable city offered through 2+ segments                            3       3
+  claimable field offered through 2+ segments                         622     496
+  claimable road offered through 2+ segments                           33      32
+  claims: city                                                      25519    2304
+  claims: field                                                     20924    2304
+  claims: monastery                                                  7248    1996
+  claims: road                                                      20056    2304
+  completed city scored by 2+ farmed fields                          4658    1603
+  completed city with nobody in it (before claiming)                 8484    2256
+  empty-handed player gets a meeple back only after placing          3172    1420
+  end: city holding 2+ meeples of one player                           73      73
+  end: city majority shared by 2                                      409     381
+  end: city majority shared by 3                                       15      15
+  end: city with a tile counted once for 2 segments                    43      43
+  end: city with an outvoted player                                    13      13
+  end: city with pennant(s)                                          7006    2282
+  end: road holding 2+ meeples of one player                           23      23
+  end: road majority shared by 2                                      154     153
   end: road majority shared by 3                                        5       5
-  end: road with an outvoted player                                     3       3
-  end: scored city                                                  10922    2297
-  end: scored monastery                                              6089    2032
-  end: scored road                                                   9068    2292
-  field holding 2+ meeples of one player                              788     712
-  field majority shared by 2                                         1295     997
-  field majority shared by 3                                          469     453
-  field touching one completed city on 2+ tiles                      4520    1994
-  field with an outvoted player                                       430     409
-  field worth 0 (no completed city)                                  7759    1375
-  field: farmed fields                                              16411    2300
-  game drawn between 2 players                                        101     101
-  game drawn between 3 players                                          6       6
+  end: road with an outvoted player                                     1       1
+  end: scored city                                                  10987    2304
+  end: scored monastery                                              6001    1986
+  end: scored road                                                   9068    2295
+  field holding 2+ meeples of one player                              828     739
+  field majority shared by 2                                         1337    1019
+  field majority shared by 3                                          445     434
+  field touching one completed city on 2+ tiles                      4581    1989
+  field with an outvoted player                                       433     406
+  field worth 0 (no completed city)                                  7670    1368
+  field: farmed fields                                              16496    2304
+  game drawn between 2 players                                        103     103
+  game drawn between 3 players                                          4       4
   last tile of the game unplaceable                                     0       0
-  meeple placed and returned on the same turn                       10875    1694
-  same player paid twice for one city via 2 fields                   3674    1280
-  tile merges 2+ occupied city features                               905     712
-  tile merges 2+ occupied field features                             4323    1815
-  tile merges 2+ occupied road features                               527     465
-  tile placed into a hole (4 neighbours)                             1043     810
-  tile with exactly one legal placement                               466     421
-  turn completing 2+ monasteries                                       58      58
-  turn completing a feature held only by opponents                   2992    1674
-  turn scoring 2+ features at once                                    819     635
-  turn where some segment is barred by a meeple                     64762    2300
-  turn with no meeple in supply                                     55623    2300
-  turn: city holding 2+ meeples of one player                          31      31
-  turn: city majority shared by 2                                     305     288
-  turn: city majority shared by 3                                      24      24
-  turn: city with a tile counted once for 2 segments                   52      51
-  turn: city with an outvoted player                                    5       5
-  turn: city with pennant(s)                                         3188    1419
-  turn: closed road using one tile twice                              334     311
-  turn: ring road without any end                                     160     155
-  turn: road holding 2+ meeples of one player                          39      39
-  turn: road majority shared by 2                                     262     250
-  turn: road majority shared by 3                                      10      10
-  turn: road with an outvoted player                                    1       1
-  turn: scored city                                                 13529    1961
-  turn: scored monastery                                             1300     811
-  turn: scored road                                                 10411    2009
-  turn: two-tile city (4 points)                                     8603    1823
+  meeple placed and returned on the same turn                       10983    1725
+  same player paid twice for one city via 2 fields                   3557    1229
+  tile merges 2+ occupied city features                               889     720
+  tile merges 2+ occupied field features                             4283    1849
+  tile merges 2+ occupied road features                               508     464
+  tile placed into a hole (4 neighbours)                             1016     787
+  tile with exactly one legal placement                               476     447
+  turn completing 2+ monasteries                                       48      48
+  turn completing a feature held only by opponents                   2934    1653
+  turn scoring 2+ features at once                                    753     601
+  turn where some segment is barred by a meeple                     65161    2304
+  turn with no meeple in supply                                     55784    2304
+  turn: city holding 2+ meeples of one player                          24      24
+  turn: city majority shared by 2                                     289     277
+  turn: city majority shared by 3                                      25      25
+  turn: city with a tile counted once for 2 segments                   60      59
+  turn: city with an outvoted player                                    3       3
+  turn: city with pennant(s)                                         3158    1419
+  turn: closed road using one tile twice                              319     290
+  turn: ring road without any end                                     136     131
+  turn: road holding 2+ meeples of one player                          45      45
+  turn: road majority shared by 2                                     251     243
+  turn: road majority shared by 3                                      11      11
+  turn: road with an outvoted player                                    2       2
+  turn: scored city                                                 13637    1964
+  turn: scored monastery                                             1247     795
+  turn: scored road                                                 10480    1998
+  turn: two-tile city (4 points)                                     8754    1827
   two unplaceable tiles in a row                                        3       3
-  unplaceable tile                                                     61      55
-
-real	0m32.301s
-user	1m4.573s
-sys	0m0.152s
+  unplaceable tile                                                     33      30

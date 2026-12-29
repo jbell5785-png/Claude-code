@@ -51,3 +51,8 @@ cfg("sens_weights_untuned", n, "competent with the weights the tuning started fr
 cfg("sens_weights_spender", n, "competent, spends meeples freely (supply worth half as much)", C, "all.mval=7")
 cfg("sens_weights_hoarder", n, "competent, hoards meeples (supply worth twice as much)", C, "all.mval=28")
 cfg("sens_weights_optimist", n, "competent, overrates the chance of finishing features", C, "all.focus=0.45", "all.focusMon=0.8")
+# head-to-head: is each model really stronger than the one below it? (win share of player 0; 33.3% = equal strength)
+cfg("strength_competent_vs_random", 6000, "one competent against two random", R, "p0.model=competent")
+cfg("strength_competitive_vs_competent", 12000, "one competitive against two competent", C, "p0.model=competitive")
+cfg("strength_competitive_vs_precise", 12000, "one competitive against two competent without judgement error", C, "all.noise=0", "p0.model=competitive")
+cfg("strength_lookahead", 12000, "one competitive against two competitive without lookahead", *S, "p0.topK=8")
