@@ -131,8 +131,8 @@ def figures(res):
         if g: ax.text(-.02, yi, g, transform=ax.get_yaxis_transform(), ha="right", va="center", fontweight="bold", fontsize=9); continue
         d = SUMM[k]["draw"]; col = COL[c] if c else MUTE; main_ = k.startswith("main_"); ax.errorbar(100 * d["p"], yi, xerr=[[100 * (d["p"] - d["lo"])], [100 * (d["hi"] - d["p"])]], fmt="D" if main_ else "o", ms=8 if main_ else 6.5, color=col, lw=1.6)
         ax.text(-.02, yi, SHORT.get(k, k), transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=8.8, color=INK if main_ else MUTE); ax.text(1.01, yi, f"{100*d['p']:.2f}", transform=ax.get_yaxis_transform(), va="center", fontsize=8.8)
-    ax.set_yticks([]); ax.set_ylim(Y[-1] - .7, .7); ax.set_xlim(0); ax.grid(axis="x", color=GRID, lw=.7); ax.spines["left"].set_visible(False); ax.set_xlabel("Draw probability, % (with 95% CI)"); head(f, "What changes the answer, and what does not", "Diamonds: main results. *Competitive without lookahead", x=-.32); save(f, "fig6_sensitivity")
-    f, ax = plt.subplots(figsize=(7.2, 3.8)); xs = np.linspace(5, 24, 200); ax.plot(xs, 100 * 3 / (4 * np.sqrt(np.pi)) / xs, color=MUTE, lw=1.5, ls="--", label="Theory: bell-shaped scores, evenly matched players"); done = set()
+    ax.set_yticks([]); ax.set_ylim(Y[-1] - .7, .7); ax.set_xlim(0); ax.grid(axis="x", color=GRID, lw=.7); ax.spines["left"].set_visible(False); ax.set_xlabel("Draw probability, % (with 95% CI)"); head(f, "What changes the answer, and what does not", "Draw probability in every experiment. Diamonds: main results. Judgement errors are in points. *Competitive without lookahead", x=-.32); save(f, "fig6_sensitivity")
+    f, ax = plt.subplots(figsize=(7.2, 3.8)); xs = np.linspace(5, 27, 200); ax.plot(xs, 100 * 3 / (4 * np.sqrt(np.pi)) / xs, color=MUTE, lw=1.5, ls="--", label="Theory: bell-shaped scores, evenly matched players"); done = set()
     for g, ks, c in GROUPS:
         for k in ks:
             if k not in SUMM or k in done: continue
@@ -153,7 +153,7 @@ def figures(res):
             s = SUMM[k]
             if key is None: d = s["draw"]; a.errorbar(100 * d["p"], yi, xerr=[[100 * (d["p"] - d["lo"])], [100 * (d["hi"] - d["p"])]], fmt="o", ms=8, color=c)
             else: a.plot(s[key], yi, "o", ms=8, color=c)
-        a.set_title(t); a.set_xlim(0); a.grid(axis="x", color=GRID, lw=.7)
+        a.set_title(t); a.set_xlim(0, a.get_xlim()[1] * 1.04); a.grid(axis="x", color=GRID, lw=.7)
     ax[0].set_yticks(yy, ["Human tournaments"] + [l for _, l, _ in two], color=INK); ax[0].set_ylim(-.6, len(two) + .6); head(f, "Reality check: two-player games", f"Same models, two players, against {HUMAN2['games']:,} human tournament games. Shaded: human range", 1.03); save(f, "fig9_human_comparison")
 
 if __name__ == "__main__": main()

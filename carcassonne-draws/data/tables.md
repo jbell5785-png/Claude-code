@@ -24,3 +24,36 @@
 
 | Experiment | Games | Draw % (95% CI) | Change vs baseline, points | Holm p | Spread | Mean score |
 |---|---|---|---|---|---|---|
+| competitive without lookahead until 6 or fewer tiles remain undrawn, then plays for win probability; shared win worth: aswin (`sens_endgame_tie_aswin`) | 50,000 | 4.96% (4.77–5.15) | +1.10 (+0.90 to +1.31) vs sens_static_base | 1e-27 | 11.6 | 76.3 |
+| competitive without lookahead until 6 or fewer tiles remain undrawn, then plays for win probability; shared win worth: split (`sens_endgame_tie_split`) | 50,000 | 4.11% (3.94–4.28) | +0.25 (+0.06 to +0.45) vs sens_static_base | 0.1 | 11.4 | 76.3 |
+| competitive without lookahead until 6 or fewer tiles remain undrawn, then plays for win probability; shared win worth: worthless (`sens_endgame_tie_worthless`) | 50,000 | 3.37% (3.22–3.53) | -0.48 (-0.66 to -0.30) vs sens_static_base | 7e-06 | 11.5 | 76.3 |
+| competent, farmers overvalued by 4 points (`sens_farm_eager`) | 200,000 | 3.02% (2.95–3.10) | -0.25 (-0.34 to -0.16) vs main_competent | 9e-07 | 13.4 | 57.8 |
+| competent, nobody ever places a farmer (rules unchanged) (`sens_farm_never`) | 200,000 | 4.15% (4.07–4.24) | +0.88 (+0.78 to +0.98) vs main_competent | 4e-71 | 10.3 | 58.8 |
+| competent, farmers undervalued by 4 points (`sens_farm_shy`) | 200,000 | 3.01% (2.94–3.09) | -0.26 (-0.35 to -0.17) vs main_competent | 3e-07 | 13.7 | 68.4 |
+| three different skill levels: error 0, 2 and 6 (`sens_mixed_ladder`) | 200,000 | 1.01% (0.97–1.05) | -2.26 (-2.33 to -2.20) vs main_competent | 0 | 26.0 | 63.4 |
+| one competitive (no lookahead) against two competent (`sens_mixed_strong1`) | 200,000 | 1.59% (1.54–1.64) | -1.68 (-1.76 to -1.61) vs main_competent | 0 | 18.4 | 74.2 |
+| two competent players and one beginner (error 8) (`sens_mixed_weak1`) | 200,000 | 2.18% (2.12–2.25) | -1.09 (-1.17 to -1.01) vs main_competent | 5e-129 | 26.0 | 63.1 |
+| NON-STANDARD RULE: no farmers; competent (`sens_nofarmrule_competent`) | 200,000 | 4.12% (4.04–4.21) | +0.85 (+0.75 to +0.95) vs main_competent | 2e-66 | 10.3 | 58.8 |
+| NON-STANDARD RULE: no farmers; random (`sens_nofarmrule_random`) | 200,000 | 5.71% (5.61–5.81) | +0.20 (+0.09 to +0.33) vs main_random | 0.009 | 7.1 | 25.1 |
+| NON-STANDARD RULE: no farmers; competitive without lookahead (`sens_nofarmrule_static`) | 200,000 | 4.79% (4.69–4.88) | +0.93 (+0.81 to +1.06) vs sens_static_base | 3e-46 | 9.2 | 66.2 |
+| competent, judgement error sd 0.5 points (`sens_noise_0.5`) | 200,000 | 3.23% (3.16–3.31) | -0.04 (-0.13 to +0.05) vs main_competent | 1 | 13.2 | 80.8 |
+| competent, judgement error sd 0 points (`sens_noise_0`) | 200,000 | 3.22% (3.14–3.30) | -0.06 (-0.15 to +0.04) vs main_competent | 1 | 13.2 | 83.9 |
+| competent, judgement error sd 16 points (`sens_noise_16`) | 200,000 | 5.01% (4.91–5.10) | +1.73 (+1.62 to +1.84) vs main_competent | 3e-257 | 8.2 | 22.4 |
+| competent, judgement error sd 2 points (`sens_noise_2`) | 200,000 | 3.39% (3.32–3.47) | +0.12 (+0.03 to +0.21) vs main_competent | 0.1 | 12.8 | 63.4 |
+| competent, judgement error sd 4 points (`sens_noise_4`) | 200,000 | 3.61% (3.52–3.69) | +0.33 (+0.24 to +0.43) vs main_competent | 8e-11 | 11.5 | 44.4 |
+| competent, judgement error sd 8 points (`sens_noise_8`) | 200,000 | 4.33% (4.25–4.43) | +1.06 (+0.96 to +1.16) vs main_competent | 6e-102 | 9.5 | 29.3 |
+| random over all (placement, meeple) pairs (`sens_random_joint`) | 200,000 | 5.62% (5.52–5.73) | +0.12 (-0.00 to +0.24) vs main_random | 0.5 | 7.1 | 17.2 |
+| random, always places a meeple if possible (`sens_random_meeple100`) | 200,000 | 5.30% (5.20–5.40) | -0.21 (-0.33 to -0.09) vs main_random | 0.006 | 7.6 | 19.6 |
+| random, places a meeple with probability 0.3 (`sens_random_meeple30`) | 200,000 | 5.70% (5.60–5.80) | +0.19 (+0.07 to +0.31) vs main_random | 0.02 | 7.0 | 13.6 |
+| NON-STANDARD RULE: 4 meeples each (`sens_rule_meeples4`) | 200,000 | 3.04% (2.96–3.11) | -0.24 (-0.32 to -0.14) vs main_competent | 7e-06 | 13.8 | 61.5 |
+| NON-STANDARD RULE: two-tile city scores 2 (first edition) (`sens_rule_smallcity2`) | 200,000 | 3.27% (3.19–3.35) | -0.00 (-0.10 to +0.09) vs main_competent | 1 | 12.7 | 70.2 |
+| competitive without lookahead (`sens_static_base`) | 200,000 | 3.85% (3.77–3.94) | -0.59 (-0.72 to -0.47) vs main_competitive | 9e-20 | 11.8 | 76.3 |
+| as base, values city mergers three times as highly (`sens_static_citycontest`) | 200,000 | 3.91% (3.83–4.00) | +0.06 (-0.06 to +0.18) vs sens_static_base | 1 | 12.0 | 80.5 |
+| as base, opponents' points weigh 1.2 (`sens_static_hostile`) | 200,000 | 4.57% (4.48–4.67) | +0.72 (+0.60 to +0.84) vs sens_static_base | 2e-28 | 10.3 | 70.1 |
+| as base, only the strongest opponent counts (`sens_static_leader`) | 200,000 | 4.77% (4.68–4.86) | +0.91 (+0.79 to +1.04) vs sens_static_base | 1e-44 | 10.6 | 76.7 |
+| as base, does not anticipate mergers (`sens_static_nocontest`) | 200,000 | 3.93% (3.85–4.02) | +0.08 (-0.04 to +0.20) vs sens_static_base | 1 | 11.6 | 76.0 |
+| as base, ignores opponents' scores (`sens_static_selfish`) | 200,000 | 3.58% (3.50–3.66) | -0.27 (-0.39 to -0.16) vs sens_static_base | 7e-05 | 12.0 | 93.4 |
+| competent, hoards meeples (supply worth twice as much) (`sens_weights_hoarder`) | 200,000 | 3.24% (3.17–3.32) | -0.03 (-0.12 to +0.06) vs main_competent | 1 | 13.3 | 76.9 |
+| competent, overrates the chance of finishing features (`sens_weights_optimist`) | 200,000 | 3.33% (3.26–3.41) | +0.06 (-0.03 to +0.15) vs main_competent | 1 | 13.0 | 68.3 |
+| competent, spends meeples freely (supply worth half as much) (`sens_weights_spender`) | 200,000 | 3.23% (3.16–3.31) | -0.04 (-0.13 to +0.05) vs main_competent | 1 | 13.3 | 70.0 |
+| competent with the weights the tuning started from (`sens_weights_untuned`) | 200,000 | 3.50% (3.42–3.58) | +0.23 (+0.14 to +0.32) vs main_competent | 2e-05 | 12.3 | 59.0 |
