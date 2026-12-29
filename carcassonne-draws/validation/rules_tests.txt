@@ -1,0 +1,11 @@
+  edges: city 79 road 94 field 115
+ok   tile inventory               (397 checks)
+ok   tile placement               (7 checks)
+ok   roads                        (20 checks)
+ok   cities                       (22 checks)
+ok   majorities                   (36 checks)
+ok   occupancy and supply         (12 checks)
+ok   monasteries                  (14 checks)
+ok   fields                       (29 checks)
+ok   invariants over 400 games    (4280990 checks)
+4281527 checks, 0 failures
