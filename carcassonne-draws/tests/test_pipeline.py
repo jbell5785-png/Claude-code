@@ -34,3 +34,10 @@ def test_wilson_reference_values():
     assert np.allclose(stats.wilson(0, 10), (0, .27753), atol=1e-4); assert np.allclose(stats.wilson(15, 50), (.19104, .43751), atol=1e-3)
     from scipy.stats import binomtest
     r = binomtest(37, 1200).proportion_ci(method="wilson"); assert np.allclose(stats.wilson(37, 1200), (r.low, r.high))
+def test_wilson_interval_covers_the_truth_95_percent_of_the_time():
+    from scipy.stats import binom      # exact calculation, for the rates and sample sizes that occur in the study
+    for p, n in ((.0551, 500000), (.0327, 500000), (.0445, 200000), (.00056, 500000), (.0011, 200000), (.0101, 200000), (.0182, 20000), (.0337, 50000)):
+        sd = np.sqrt(n * p); k = np.arange(max(0, int(n * p - 8 * sd)), int(n * p + 8 * sd)); z = 1.959964
+        c = (k + z * z / 2) / (n + z * z); h = z * np.sqrt(k * (1 - k / n) + z * z / 4) / (n + z * z)
+        for i in (0, len(k) // 2, len(k) - 1): assert np.allclose(stats.wilson(k[i], n), (max(0, c[i] - h[i]), c[i] + h[i]), atol=1e-9)
+        cover = binom.pmf(k, n, p)[(c - h <= p) & (p <= c + h)].sum(); assert .945 < cover < .956, (p, n, cover)

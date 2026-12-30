@@ -19,6 +19,7 @@ python3 $V/reference_engine.py --selftest | tail -3
 python3 $V/reference_engine.py --jobs 2 "$T"/*.jsonl > $V/reference_engine_result.txt; grep -iE "games|checks|mismatch" $V/reference_engine_result.txt | head -8
 step "Can the checks detect errors? (corrupted games and wrong rules)"
 python3 $V/mutation_check.py "$T/random.jsonl" "$T/competent.jsonl" | tee $V/mutation_check_result.txt
+step "Main totals recounted from the raw game lists without the project's statistics code"; python3 $V/recompute_totals.py
 step "Reproducibility of the stored results"
 python3 $V/check_reproduction.py main_random; python3 $V/check_reproduction.py main_competent; python3 $V/check_reproduction.py main_competitive 12000
 for n in sens_random_joint sens_noise_8 sens_farm_never; do python3 $V/check_reproduction.py $n; done

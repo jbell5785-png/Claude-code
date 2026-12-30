@@ -3,7 +3,8 @@
 A tested simulation of the standard Carcassonne base game, three kinds of simulated player, and
 1.2 million complete three-player games.
 
-**Start with the report: [report/REPORT.md](report/REPORT.md).** It is written for readers who do not program.
+**Start with the report: [report/REPORT.md](report/REPORT.md)**, or open `report/report.html` in a browser for the same text and charts
+in one self-contained page. It is written for readers who do not program.
 
 ## What is where
 
@@ -16,7 +17,8 @@ A tested simulation of the standard Carcassonne base game, three kinds of simula
 | `run_experiments.py` | Runs the experiments and stores the results |
 | `data/raw/` | One row per game for the three main experiments (compressed CSV) |
 | `data/summary/` | Detailed totals for every experiment, with the settings used and a fingerprint (SHA-256) of the game-by-game output |
-| `data/results.json`, `data/tables.md` | All statistics quoted in the report |
+| `data/results.json` | The statistics quoted in the report |
+| `data/tables.md` | The main results and all sensitivity experiments as readable tables |
 | `data/tuning/` | How the players' settings were found |
 | `analysis/` | Statistics, charts, tuning |
 | `tests/` | Automated tests of rules, statistics and reproducibility |
@@ -38,6 +40,7 @@ python3 run_experiments.py sensitivity
 python3 run_experiments.py twoplayer
 python3 run_experiments.py strength
 python3 analysis/analyse.py            # rebuilds results.json, tables.md and all figures
+python3 report/build_html.py           # optional: rebuilds report.html (needs the 'markdown' package)
 ```
 
 Every game's tile order and every player decision follow from the seed in the experiment's `.cfg` file and the
@@ -51,9 +54,9 @@ python3 validation/check_reproduction.py main_competitive 12000    # first 12,00
 ```
 
 Times on the 4-core machine used here: Random 10 seconds, Competent 6 minutes, Competitive 1 h 55 min,
-most sensitivity runs 1 to 5 minutes each.
+most sensitivity runs about 2 minutes each, the four slow ones 15 to 28 minutes.
 
-`validation/run_all.sh` repeats every check described in the report and stores the output in `validation/`.
+`validation/run_all.sh` repeats the automated checks described in the report and stores the output in `validation/`.
 
 ## The raw data
 

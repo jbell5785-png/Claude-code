@@ -56,3 +56,8 @@ cfg("strength_competent_vs_random", 6000, "one competent against two random", R,
 cfg("strength_competitive_vs_competent", 12000, "one competitive against two competent", C, "p0.model=competitive")
 cfg("strength_competitive_vs_precise", 12000, "one competitive against two competent without judgement error", C, "all.noise=0", "p0.model=competitive")
 cfg("strength_lookahead", 12000, "one competitive against two competitive without lookahead", *S, "p0.topK=8")
+# added after review: skill gaps of a size met at ordinary tables, and what lookahead does when opponents are ignored
+cfg("sens_mixed_mild", n, "one slightly better player: error 0 against 1 and 1", C, "p0.noise=0")
+cfg("sens_mixed_moderate", n, "one better player: error 1 against 2 and 2", C, "p1.noise=2", "p2.noise=2")
+cfg("sens_mixed_steps", n, "three moderately different levels: error 0, 1 and 2", C, "p0.noise=0", "p2.noise=2")
+cfg("sens_lookahead_selfish", 50000, "competitive with lookahead, but ignores opponents' scores", X, "all.lambda=0")

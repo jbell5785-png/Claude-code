@@ -1,4 +1,4 @@
-Run on 2026-12-29 22:54 UTC
+Run on 2026-12-29 23:56 UTC
 dc90fe75508325974caf888c147e5ed90ef7a05d0b8e87c5445d1e99eddbf97c  build/carc
 63e366d6d884c12067df17968c7b2fd5358f2992028c2fbd91be787ec17878f3  build/carc2
 
@@ -6,7 +6,7 @@ dc90fe75508325974caf888c147e5ed90ef7a05d0b8e87c5445d1e99eddbf97c  build/carc
 4281527 checks, 0 failures
 
 == Statistics, seeding and reproducibility tests
-6 passed in 5.17s
+7 passed in 5.29s
 
 == Memory and undefined-behaviour checks (sanitizer build)
 no errors reported
@@ -54,10 +54,13 @@ RULE MUTANTS of the reference (games of the sample that expose each)
   tile P: field/city contact inverted  (36, {'farm': 36})
   tile Q: field/city contact inverted  (2, {'farm': 2})
 
+== Main totals recounted from the raw game lists without the project's statistics code
+random: 500,000 games, 26,651 two-way + 882 three-way draws, 472,467 clear winners, mean score 18.14: AGREES
+competent: 500,000 games, 16,091 two-way + 279 three-way draws, 483,630 clear winners, mean score 75.57: AGREES
+competitive: 200,000 games, 8,679 two-way + 220 three-way draws, 191,101 clear winners, mean score 78.94: AGREES
+
 == Reproducibility of the stored results
-  fingerprint of the stored game list recorded in main_random.json
 main_random: all 500,000 games re-run, 51,652,887 bytes, IDENTICAL
-  fingerprint of the stored game list recorded in main_competent.json
 main_competent: all 500,000 games re-run, 55,993,740 bytes, IDENTICAL
 main_competitive: first 12,000 games re-run, 1,329,223 bytes, IDENTICAL
 sens_random_joint: all 200,000 games re-run, 20,569,521 bytes, IDENTICAL

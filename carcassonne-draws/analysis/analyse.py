@@ -52,7 +52,7 @@ def main():
     for m in MODELS: res["models"][m] = {**{k: v for k, v in SUMM[f"main_{m}"].items() if not k.endswith("hist")}, "deep": deep(m)}
     for a, b in (("random", "competent"), ("competent", "competitive"), ("random", "competitive")):
         if a in MODELS and b in MODELS: res["comparisons"][f"{a}->{b}"] = {k: two_prop(SUMM[f"main_{a}"][k], SUMM[f"main_{b}"][k]) for k in ("draw", "draw2", "draw3")}
-    base = {"sens_noise": "main_competent", "sens_weights": "main_competent", "sens_farm_": "main_competent", "sens_nofarmrule_random": "main_random", "sens_nofarmrule_competent": "main_competent", "sens_static_base": "main_competitive", "sens_static": "sens_static_base", "sens_nofarmrule_static": "sens_static_base",
+    base = {"sens_noise": "main_competent", "sens_weights": "main_competent", "sens_farm_": "main_competent", "sens_nofarmrule_random": "main_random", "sens_nofarmrule_competent": "main_competent", "sens_static_base": "main_competitive", "sens_static": "sens_static_base", "sens_lookahead": "sens_static_selfish", "sens_nofarmrule_static": "sens_static_base",
             "sens_endgame": "sens_static_base", "sens_mixed": "main_competent", "sens_random": "main_random", "sens_rule": "main_competent"}
     res["sensitivity"] = {}
     for n, s in SUMM.items():
@@ -89,10 +89,10 @@ SHORT = {"main_random": "Random (main result)", "main_competent": "Competent (ma
  "sens_weights_untuned": "Untuned weights", "sens_weights_spender": "Spends meeples freely", "sens_weights_hoarder": "Hoards meeples", "sens_weights_optimist": "Over-optimistic about finishing",
  "sens_farm_never": "Nobody farms", "sens_farm_shy": "Farmer-shy", "sens_farm_eager": "Farmer-eager", "sens_static_base": "No lookahead (base)", "sens_static_selfish": "Ignores opponents", "sens_static_hostile": "Strongly hostile", "sens_static_nocontest": "Never plans takeovers",
  "sens_static_citycontest": "Chases city takeovers", "sens_static_leader": "Targets the leader only", "sens_endgame_tie_split": "Plays end for the win; tie = half", "sens_endgame_tie_aswin": "Plays end for the win; tie = win", "sens_endgame_tie_worthless": "Plays end for the win; tie = loss",
- "sens_mixed_strong1": "One stronger player", "sens_mixed_weak1": "One beginner", "sens_mixed_ladder": "Three different skill levels", "sens_nofarmrule_random": "No-farm rule: Random", "sens_nofarmrule_competent": "No-farm rule: Competent", "sens_nofarmrule_static": "No-farm rule: Competitive*",
+ "sens_mixed_mild": "One slightly better player", "sens_mixed_moderate": "One better player", "sens_mixed_steps": "Three moderately different levels", "sens_mixed_strong1": "One much stronger player", "sens_mixed_weak1": "One complete beginner", "sens_mixed_ladder": "Three very different levels", "sens_lookahead_selfish": "Lookahead, but ignores opponents", "sens_nofarmrule_random": "No-farm rule: Random", "sens_nofarmrule_competent": "No-farm rule: Competent", "sens_nofarmrule_static": "No-farm rule: Competitive*",
  "sens_rule_smallcity2": "Small city = 2 points: Competent", "sens_rule_meeples4": "Only 4 meeples: Competent"}
 GROUPS = [("Random play", ["main_random", "sens_random_joint", "sens_random_meeple30", "sens_random_meeple100"], "random"), ("Competent play: skill", ["main_competent"] + [f"sens_noise_{v}" for v in ("0", "0.5", "2", "4", "8", "16")], "competent"), ("Competent play: habits", ["sens_weights_untuned", "sens_weights_spender", "sens_weights_hoarder", "sens_weights_optimist"], "competent"), ("Competent play: farmers", ["sens_farm_never", "sens_farm_shy", "sens_farm_eager"], "competent"),
- ("Unequal tables", ["sens_mixed_strong1", "sens_mixed_weak1", "sens_mixed_ladder"], "competent"), ("Competitive play", ["main_competitive", "sens_static_base", "sens_static_selfish", "sens_static_hostile", "sens_static_leader", "sens_static_nocontest", "sens_static_citycontest", "sens_endgame_tie_split", "sens_endgame_tie_aswin", "sens_endgame_tie_worthless"], "competitive"),
+ ("Unequal tables", ["sens_mixed_mild", "sens_mixed_moderate", "sens_mixed_steps", "sens_mixed_weak1", "sens_mixed_strong1", "sens_mixed_ladder"], "competent"), ("Competitive play", ["main_competitive", "sens_static_base", "sens_static_selfish", "sens_lookahead_selfish", "sens_static_hostile", "sens_static_leader", "sens_static_nocontest", "sens_static_citycontest", "sens_endgame_tie_split", "sens_endgame_tie_aswin", "sens_endgame_tie_worthless"], "competitive"),
  ("Changed rules (not the standard game)", ["sens_nofarmrule_random", "sens_nofarmrule_competent", "sens_nofarmrule_static", "sens_rule_smallcity2", "sens_rule_meeples4"], None)]
 
 def figures(res):
@@ -132,7 +132,7 @@ def figures(res):
         if g: ax.text(-.02, yi, g, transform=ax.get_yaxis_transform(), ha="right", va="center", fontweight="bold", fontsize=9); continue
         d = SUMM[k]["draw"]; col = COL[c] if c else MUTE; main_ = k.startswith("main_"); ax.errorbar(100 * d["p"], yi, xerr=[[100 * (d["p"] - d["lo"])], [100 * (d["hi"] - d["p"])]], fmt="D" if main_ else "o", ms=8 if main_ else 6.5, color=col, lw=1.6)
         ax.text(-.02, yi, SHORT.get(k, k), transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=8.8, color=INK if main_ else MUTE); ax.text(1.01, yi, f"{100*d['p']:.2f}", transform=ax.get_yaxis_transform(), va="center", fontsize=8.8)
-    ax.set_yticks([]); ax.set_ylim(Y[-1] - .7, .7); ax.set_xlim(0); ax.grid(axis="x", color=GRID, lw=.7); ax.spines["left"].set_visible(False); ax.set_xlabel("Draw probability, % (with 95% CI)"); head(f, "What changes the answer, and what does not", "Draw probability in every experiment. Diamonds: main results. Judgement errors are in points. *Competitive without lookahead", x=-.32); save(f, "fig6_sensitivity")
+    ax.set_yticks([]); ax.set_ylim(Y[-1] - .7, .7); ax.set_xlim(0); ax.grid(axis="x", color=GRID, lw=.7); ax.spines["left"].set_visible(False); ax.set_xlabel("Draw probability, % (with 95% CI)"); head(f, "What changes the answer, and what does not", "Diamonds: main results. Judgement errors are in points. *Competitive without lookahead", x=-.32); save(f, "fig6_sensitivity")
     f, ax = plt.subplots(figsize=(7.2, 3.8)); xs = np.linspace(5, 27, 200); ax.plot(xs, 100 * 3 / (4 * np.sqrt(np.pi)) / xs, color=MUTE, lw=1.5, ls="--", label="Theory: bell-shaped scores, evenly matched players"); done = set()
     for g, ks, c in GROUPS:
         for k in ks:
@@ -147,7 +147,7 @@ def figures(res):
     f.legend(*ax[0].get_legend_handles_labels(), frameon=False, ncol=3, loc="lower center", bbox_to_anchor=(.5, -.12)); head(f, "Turn order", "The third player gets one turn fewer (23 instead of 24). Shared wins are split between the winners", 1.02); save(f, "fig8_turn_order")
     two = [("two_random", "Random", COL["random"]), ("two_competent", "Competent", COL["competent"]), ("two_competitive", "Competitive", COL["competitive"])]; two = [t for t in two if t[0] in SUMM]
     f, ax = plt.subplots(1, 3, figsize=(9, 2.3), sharey=True); yy = np.arange(len(two) + 1)[::-1]; hu = res["human"]["two_player_ties"]
-    for a, key, t, hr in ((ax[0], None, "Ties, % (95% CI)", None), (ax[1], "score_sd", "Spread of scores (SD)", HUMAN2["sd"]), (ax[2], "rms_diff", "Typical score gap (RMS)", HUMAN2["rms"])):
+    for a, key, t, hr in ((ax[0], None, "Ties, % (95% CI)", None), (ax[1], "score_sd", "Spread of scores (SD)", HUMAN2["sd"]), (ax[2], "rms_diff", "Score gap (root mean square)", HUMAN2["rms"])):
         if key is None: a.errorbar(100 * hu["p"], yy[0], xerr=[[100 * (hu["p"] - hu["lo"])], [100 * (hu["hi"] - hu["p"])]], fmt="D", ms=8, color=INK); a.axvspan(100 * hu["lo"], 100 * hu["hi"], color="#efefef", zorder=0)
         else: a.plot(hr, [yy[0]] * 2, color=INK, lw=6, solid_capstyle="round"); a.axvspan(*hr, color="#efefef", zorder=0)
         for yi, (k, l, c) in zip(yy[1:], two):
